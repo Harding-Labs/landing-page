@@ -1,70 +1,141 @@
-// Server component: renders raw HTML overlay BEFORE React hydrates.
-// SVG traces match the actual Harding Labs circuit-board H logo.
+"use client";
+
+import { useEffect, useRef } from "react";
+import HardingMark from "@/components/HardingMark";
+import {
+  INTRO_DOCKING_CLASS,
+  INTRO_DONE_CLASS,
+  INTRO_HOLD_CLASS,
+  INTRO_STORAGE_KEY,
+} from "@/lib/intro";
+
+// The splash itself is server-rendered and driven by CSS (splash.css), so it
+// plays from first paint. This component only measures where the lockup has
+// to land and hands the page over once it has.
+
+const HERO_RELEASE_MS = 200;
+
+function animationsFinished(el: Element, skip?: Animation) {
+  return Promise.allSettled(
+    el
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation !== skip)
+      .map((animation) => animation.finished),
+  );
+}
+
+function hasStarted(animation: Animation): boolean {
+  return animation.effect?.getComputedTiming().progress != null;
+}
+
+// Each flyer carries one piece of the lockup onto its twin in the header.
+function aimFlyers(splash: HTMLElement) {
+  for (const flyer of splash.querySelectorAll<HTMLElement>("[data-splash-fly]")) {
+    const source = flyer.querySelector("[data-splash-source]");
+    const target = document.querySelector(
+      `[data-splash-target="${flyer.dataset.splashFly}"]`,
+    );
+    const scaled = flyer.querySelector(".splash__fly-inner");
+    if (!source || !target || !scaled) continue;
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const box = scaled.getBoundingClientRect();
+    if (from.width === 0 || to.width === 0) continue;
+    const scale = to.width / from.width;
+    // The scale pivots on the centre of the scaled box, which is not always
+    // the centre of the piece inside it, so solve for the shift that puts
+    // the piece's centre on the target's after scaling.
+    const shift = (start: number, end: number, pivot: number) =>
+      end - (pivot + scale * (start - pivot));
+    const dx = shift(
+      from.left + from.width / 2,
+      to.left + to.width / 2,
+      box.left + box.width / 2,
+    );
+    const dy = shift(
+      from.top + from.height / 2,
+      to.top + to.height / 2,
+      box.top + box.height / 2,
+    );
+    flyer.style.setProperty("--dock-x", `${dx}px`);
+    flyer.style.setProperty("--dock-y", `${dy}px`);
+    flyer.style.setProperty("--dock-scale", String(scale));
+  }
+}
+
+async function dockOntoHeader(splash: HTMLElement) {
+  const root = document.documentElement;
+  aimFlyers(splash);
+
+  // The real header lockup stays hidden until the flying one covers it.
+  root.classList.add(INTRO_DOCKING_CLASS);
+  splash.classList.add("splash--docking");
+  // Let the lockup clear the middle of the page before the hero rises there.
+  window.setTimeout(
+    () => root.classList.remove(INTRO_HOLD_CLASS),
+    HERO_RELEASE_MS,
+  );
+  await animationsFinished(splash);
+
+  root.classList.remove(INTRO_DOCKING_CLASS);
+  splash.classList.add("splash--landed");
+  await animationsFinished(splash);
+}
 
 export default function LoadingAnimation() {
-  const overlayHTML = `
-    <div id="hl-loader" style="position:fixed;inset:0;z-index:9999;background:#0a0a0a;display:flex;align-items:center;justify-content:center;">
-      <div style="position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center;">
-        <div style="position:absolute;inset:10px;border-radius:999px;background:radial-gradient(circle,rgba(45,212,191,0.3) 0%,rgba(45,212,191,0) 70%);filter:blur(22px);opacity:0.75;"></div>
-        <svg viewBox="0 0 120 120" fill="none" style="width:150px;height:150px;filter:drop-shadow(0 0 16px rgba(45,212,191,0.75));animation:hl-glow 1.9s ease forwards;">
-          <!-- Circuit traces -->
-          <g stroke="#2DD4BF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <!-- Left vertical bar with bottom circuit bend -->
-            <path pathLength="1" d="M26 18 V72 H38 V82 H26 V102"
-              style="stroke-dasharray:1;stroke-dashoffset:1;animation:hl-draw 1s ease forwards;" />
-            <!-- Right vertical bar (straight) -->
-            <path pathLength="1" d="M94 18 V102"
-              style="stroke-dasharray:1;stroke-dashoffset:1;animation:hl-draw 0.9s ease forwards;animation-delay:100ms;" />
-            <!-- Crossbar with zigzag step pattern -->
-            <path pathLength="1" d="M26 42 H44 V52 H76 V42 H94"
-              style="stroke-dasharray:1;stroke-dashoffset:1;animation:hl-draw 1s ease forwards;animation-delay:200ms;" />
-            <!-- Small right-bar stub near top -->
-            <path pathLength="1" d="M94 30 H82"
-              style="stroke-dasharray:1;stroke-dashoffset:1;animation:hl-draw 0.6s ease forwards;animation-delay:350ms;" />
-          </g>
-          <!-- Lightning bolt (fades in after traces draw) -->
-          <g style="opacity:0;animation:hl-bolt 0.5s ease forwards;animation-delay:1.1s;">
-            <path d="M70 30 L58 58 H68 L60 90 L84 52 H72 Z" fill="#FFFFFF" opacity="0.3" />
-          </g>
-          <!-- Corner nodes: teal circles with white centers -->
-          <g style="opacity:0;animation:hl-node 0.7s ease forwards;animation-delay:0.8s;">
-            <circle cx="26" cy="18" r="9" fill="#2DD4BF" />
-            <circle cx="94" cy="18" r="9" fill="#2DD4BF" />
-            <circle cx="26" cy="102" r="9" fill="#2DD4BF" />
-            <circle cx="94" cy="102" r="9" fill="#2DD4BF" />
-            <circle cx="26" cy="18" r="4" fill="#FFFFFF" />
-            <circle cx="94" cy="18" r="4" fill="#FFFFFF" />
-            <circle cx="26" cy="102" r="4" fill="#FFFFFF" />
-            <circle cx="94" cy="102" r="4" fill="#FFFFFF" />
-          </g>
-        </svg>
+  const splashRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const splash = splashRef.current;
+    // No failsafe animation means CSS is hiding the splash (repeat visit in
+    // this session, or reduced motion), so there is nothing to hand over.
+    const [failsafe] = splash?.getAnimations() ?? [];
+    if (!splash || !failsafe) return;
+
+    try {
+      sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+    } catch {}
+    let active = true;
+
+    const finishIntro = async () => {
+      await animationsFinished(splash, failsafe);
+      if (!active) return;
+      // If hydration was slow enough that the CSS failsafe is already
+      // revealing the page, let it finish rather than restarting with a dock.
+      if (hasStarted(failsafe)) await failsafe.finished;
+      else await dockOntoHeader(splash);
+      if (!active) return;
+      const root = document.documentElement;
+      root.classList.remove(INTRO_HOLD_CLASS, INTRO_DOCKING_CLASS);
+      root.classList.add(INTRO_DONE_CLASS);
+    };
+    void finishIntro();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div ref={splashRef} className="splash" aria-hidden="true">
+      <div className="splash__backdrop" />
+      <div className="splash__stage">
+        <div className="splash__glow" />
+        <div className="splash__ring" />
+        <div className="splash__fly" data-splash-fly="mark">
+          <div className="splash__fly-inner splash__emblem">
+            <HardingMark className="splash__halo" />
+            <HardingMark sparks className="splash__mark" data-splash-source />
+          </div>
+        </div>
+        <div className="splash__fly splash__fly--trailing" data-splash-fly="name">
+          <div className="splash__fly-inner">
+            <p className="splash__name" data-splash-source>
+              Harding Labs
+            </p>
+          </div>
+        </div>
       </div>
     </div>
-    <style>
-      @keyframes hl-draw{0%{stroke-dashoffset:1;opacity:.2}70%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
-      @keyframes hl-node{0%,60%{opacity:0}100%{opacity:1}}
-      @keyframes hl-bolt{0%,30%{opacity:0}100%{opacity:1}}
-      @keyframes hl-glow{0%,60%{transform:scale(1);filter:drop-shadow(0 0 16px rgba(45,212,191,.75))}72%{transform:scale(1.05);filter:drop-shadow(0 0 28px rgba(45,212,191,.95))}85%,100%{transform:scale(1);filter:drop-shadow(0 0 16px rgba(45,212,191,.75))}}
-      @keyframes hl-fade{0%,80%{opacity:1}100%{opacity:0;pointer-events:none}}
-    </style>
-    <script>
-      (function(){
-        var k='hl-loader-played';
-        var el=document.getElementById('hl-loader');
-        if(!el)return;
-        if(sessionStorage.getItem(k)==='1'){el.remove();return;}
-        sessionStorage.setItem(k,'1');
-        el.style.animation='hl-fade 3s ease forwards';
-        setTimeout(function(){el.remove();},3100);
-      })();
-    </script>
-  `;
-
-  // Browser normalizes inline styles (and may remove the overlay) before hydrate.
-  return (
-    <div
-      suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: overlayHTML }}
-    />
   );
 }

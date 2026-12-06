@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./splash.css";
 import LoadingAnimation from "@/components/LoadingAnimation";
+import { introBootScript } from "@/lib/intro";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
@@ -29,7 +31,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+      </head>
       <body
         className={`${spaceGrotesk.variable} ${instrumentSerif.variable} antialiased`}
       >

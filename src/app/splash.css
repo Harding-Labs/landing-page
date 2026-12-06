@@ -1,0 +1,333 @@
+/*
+ * Intro splash: the logo board powers on, then the lockup flies into the
+ * header and the page takes over.
+ *
+ * Timeline (seconds after first paint, with --splash-lead at 0.2):
+ *   0.20  pads drop in, traces start routing towards the bolt
+ *   1.25  --splash-strike: traces meet, the bolt lands, the board lights up
+ *   1.40  wordmark opens
+ *   2.15  everything has settled; LoadingAnimation.tsx starts the dock
+ *   2.90  lockup lands on the header, splash fades off it
+ *
+ * Every intro animation fills backwards and ends on the element's resting
+ * style, so the dock is plain transitions between resting styles.
+ * Only transform and opacity move outside the mark's own SVG.
+ */
+
+.splash {
+  --splash-mark: clamp(7.5rem, 24vmin, 12.5rem);
+  --splash-teal: 45, 212, 191;
+  --splash-lead: 0.2s;
+  --splash-strike: calc(var(--splash-lead) + 1.05s);
+  --splash-dock: 0.75s;
+  --splash-draw-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  /* Reveals the page even if the script never runs. Keep in step with
+     HOLD_FAILSAFE_MS in src/lib/intro.ts. */
+  animation: splash-failsafe 0.4s ease 3.6s forwards;
+}
+
+html.loader-done .splash {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
+
+/* ── Page handoff ─────────────────────────────────────────── */
+
+html.intro-hold .animate-fade-up {
+  animation-play-state: paused;
+}
+
+html.intro-docking [data-splash-target] {
+  visibility: hidden;
+}
+
+/* ── Backdrop ─────────────────────────────────────────────── */
+
+.splash__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  /* Eased like the flight, so the page comes up as the lockup sweeps away. */
+  transition: opacity 0.7s cubic-bezier(0.6, 0, 0.4, 1);
+}
+
+/* Same dots, same origin as the page's .dot-grid, so they hold still while
+   the backdrop fades off them. */
+.splash__backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(242, 245, 244, 0.055) 1px,
+    transparent 1px
+  );
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at center, #000, transparent 68%);
+  animation: splash-fade-in 0.9s ease 0.1s backwards;
+}
+
+/* ── Stage ────────────────────────────────────────────────── */
+
+.splash__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 3.6vmin, 2rem);
+}
+
+/* Glow and shockwave sit behind the mark and stay put when it leaves. */
+.splash__glow,
+.splash__ring {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--splash-mark) / 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.splash__glow {
+  width: calc(var(--splash-mark) * 4.4);
+  background: radial-gradient(
+    circle,
+    rgba(var(--splash-teal), 0.2),
+    rgba(var(--splash-teal), 0.06) 34%,
+    transparent 68%
+  );
+  opacity: 0.8;
+  transition: opacity 0.45s ease;
+  animation: splash-glow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1)
+    var(--splash-strike) backwards;
+}
+
+.splash__ring {
+  width: calc(var(--splash-mark) * 0.9);
+  border: 1px solid rgba(var(--splash-teal), 0.95);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: splash-ring 0.9s cubic-bezier(0.16, 0.8, 0.3, 1)
+    var(--splash-strike);
+}
+
+/* A flyer is two nested boxes so x and y can ease differently: the lockup
+   lifts first, then slides in along the header. */
+.splash__fly,
+.splash__fly-inner {
+  will-change: transform;
+}
+
+.splash__fly {
+  transition: transform var(--splash-dock) cubic-bezier(0.76, 0, 0.2, 1);
+}
+
+.splash__fly-inner {
+  transition: transform var(--splash-dock) cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.splash__fly--trailing,
+.splash__fly--trailing .splash__fly-inner {
+  transition-delay: 0.04s;
+}
+
+.splash__emblem {
+  position: relative;
+  width: var(--splash-mark);
+  aspect-ratio: 1;
+}
+
+.splash__halo,
+.splash__mark {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A blurred copy of the finished mark: a static texture whose opacity is all
+   that animates, which is far cheaper than a live drop-shadow. */
+.splash__halo {
+  filter: blur(calc(var(--splash-mark) * 0.07));
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
+  animation: splash-halo 0.8s ease var(--splash-strike) backwards;
+}
+
+.splash__mark {
+  animation: splash-kick 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)
+    var(--splash-strike) backwards;
+}
+
+.splash__name {
+  margin: 0 -0.18em 0 0;
+  font-size: clamp(0.9375rem, 2.3vmin, 1.1875rem);
+  /* Type metrics mirror the header wordmark so the two scale onto each other. */
+  line-height: calc(20 / 14);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--foreground);
+  animation: splash-name 0.6s cubic-bezier(0.2, 0.7, 0.2, 1)
+    calc(var(--splash-strike) + 0.15s) backwards;
+}
+
+/* ── Inside the mark ──────────────────────────────────────── */
+
+.splash__mark .mark__pad {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-pad 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
+    calc(var(--splash-lead) + var(--pad-at)) backwards;
+}
+
+.splash__mark .mark__pad[data-pad="0"] { --pad-at: 0s; }
+.splash__mark .mark__pad[data-pad="1"] { --pad-at: 0.07s; }
+.splash__mark .mark__pad[data-pad="2"] { --pad-at: 0.14s; }
+.splash__mark .mark__pad[data-pad="3"] { --pad-at: 0.21s; }
+
+/* Pad centres read as drilled holes until the board has power. */
+.splash__mark .mark__core {
+  animation: splash-core 0.3s ease
+    calc(var(--splash-strike) + 0.04s + var(--pad-at) / 2) backwards;
+}
+
+/* Start time and length per trace; all four routes reach the bolt together,
+   exactly at --splash-strike (lead + 1.05s). */
+.splash__mark [data-trace="bar-l"] { --trace-at: 0.2s; --trace-for: 0.6s; }
+.splash__mark [data-trace="bar-r"] { --trace-at: 0.28s; --trace-for: 0.6s; }
+.splash__mark [data-trace="ll"] { --trace-at: 0.25s; --trace-for: 0.8s; }
+.splash__mark [data-trace="ul"] { --trace-at: 0.3s; --trace-for: 0.75s; }
+.splash__mark [data-trace="ur"] { --trace-at: 0.6s; --trace-for: 0.45s; }
+.splash__mark [data-trace="lr"] { --trace-at: 0.7s; --trace-for: 0.35s; }
+
+.splash__mark .mark__traces {
+  animation: splash-energize 0.3s ease var(--splash-strike) backwards;
+}
+
+.splash__mark .mark__trace {
+  stroke-dasharray: 1;
+  animation: splash-draw var(--trace-for) var(--splash-draw-ease)
+    calc(var(--splash-lead) + var(--trace-at)) backwards;
+}
+
+/* The white-hot tip of each trace as it draws: a short dash that keeps pace
+   with the front, then cools once the trace arrives. */
+.splash__mark .mark__spark {
+  stroke-dasharray: 0.14 2;
+  opacity: 0;
+  animation: splash-spark var(--trace-for) var(--splash-draw-ease)
+    calc(var(--splash-lead) + var(--trace-at));
+}
+
+.splash__mark .mark__bolt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-bolt 0.5s linear var(--splash-strike) backwards;
+}
+
+/* ── Dock ─────────────────────────────────────────────────── */
+
+/* The page is showing through from here on, so stop swallowing clicks. */
+.splash--docking {
+  animation: none;
+  pointer-events: none;
+}
+
+.splash--docking .splash__backdrop,
+.splash--docking .splash__glow,
+.splash--docking .splash__halo {
+  opacity: 0;
+}
+
+.splash--docking .splash__fly {
+  transform: translateX(var(--dock-x, 0));
+}
+
+.splash--docking .splash__fly-inner {
+  transform: translateY(var(--dock-y, 0)) scale(var(--dock-scale, 1));
+}
+
+/* The header's own lockup is now showing underneath; fade off it. */
+.splash--landed {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* ── Keyframes ────────────────────────────────────────────── */
+
+@keyframes splash-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes splash-pad {
+  from { opacity: 0; transform: scale(0); }
+  40% { opacity: 1; }
+}
+
+@keyframes splash-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes splash-spark {
+  from { opacity: 1; stroke-dashoffset: 0.14; }
+  85% { opacity: 1; }
+  to { opacity: 0; stroke-dashoffset: -0.86; }
+}
+
+@keyframes splash-energize {
+  from { opacity: 0.4; }
+}
+
+@keyframes splash-core {
+  from { fill: #0b1513; }
+}
+
+/* Slams in oversized, with the stutter of an arc catching. */
+@keyframes splash-bolt {
+  0% { opacity: 0; transform: scale(1.5); }
+  8% { opacity: 1; }
+  16% { opacity: 0.15; }
+  26% { opacity: 1; transform: scale(1.12); }
+  34% { opacity: 0.6; }
+  44% { opacity: 1; }
+}
+
+@keyframes splash-kick {
+  35% { scale: 1.045; }
+}
+
+@keyframes splash-halo {
+  from { opacity: 0; }
+  25% { opacity: 1; }
+}
+
+@keyframes splash-glow {
+  from { opacity: 0; scale: 0.5; }
+  35% { opacity: 1; }
+}
+
+@keyframes splash-ring {
+  from { opacity: 0.75; scale: 1; }
+  to { opacity: 0; scale: 4.2; }
+}
+
+@keyframes splash-name {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(0); }
+}
