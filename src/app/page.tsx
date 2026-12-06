@@ -1,5 +1,6 @@
 import CircuitTraces from "@/components/CircuitTraces";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
 
 const stats = [
@@ -98,8 +99,11 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-background/80 backdrop-blur-md">
         <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
           <a href="#top" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="Harding Labs" className="h-7 w-7 rounded" />
-            <span className="text-sm font-semibold tracking-[0.18em] uppercase">
+            <HardingMark className="h-7 w-7" data-splash-target="mark" />
+            <span
+              className="text-sm font-semibold tracking-[0.18em] uppercase"
+              data-splash-target="name"
+            >
               Harding Labs
             </span>
           </a>
