@@ -8,7 +8,8 @@ The marketing site for **Harding Labs**, an AI consultancy that builds custom AI
 
 - Animated hero with SVG circuit traces and a branded loading animation
 - Interactive before/after slider for StageSnap's AI staging results
-- Scroll-reveal sections for services, the work, the client process, and contact
+- Scroll-reveal sections for the blueprint demo, services, the work, the client process, and contact
+- Interactive agent blueprint: a visitor enters a company website and gets proposed agents, with hand-drafted examples for Allbirds, Linear, and sweetgreen
 - Fully static and responsive, with no client-side data fetching
 
 ## Stack
@@ -21,6 +22,37 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Vercel
 npm install
 npm run dev     # http://localhost:3000
 ```
+
+To exercise the blueprint pipeline locally without a model key, run with `THIRTY_MOCK=1`. That flag is ignored when `VERCEL_ENV=production`.
+
+## Blueprint demo
+
+The demo is a port of the pipeline on [davin.io](https://davin.io) (`davinharding/davin-portfolio`, `src/lib/thirty`). The sites deploy separately, so the code is copied here rather than shared as a package.
+
+Live runs stay off until these are set in the deployment (do not commit them):
+
+| Variable | Required | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Yes, for live runs | Model calls. Research defaults to `claude-haiku-5-5`, the blueprint to `claude-sonnet-5-5`. |
+| `THIRTY_IP_SALT` | Yes, in production | Secret salt for hashing visitor IPs before they are used as rate-limit keys. Any long random string. Live runs stay off in production without it. |
+| `KV_REST_API_URL` and `KV_REST_API_TOKEN` | Yes, in production | Upstash Redis (Vercel KV) for rate limits, the spend cap, locks, and saved blueprints. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work in place of the KV pair. |
+
+Optional:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `THIRTY_MONTHLY_BUDGET_USD` | `10` | Spend cap. `0` switches live runs off. |
+| `THIRTY_DAILY_RUNS` | `40` | Site-wide live runs per UTC day. |
+| `THIRTY_IP_DAILY_RUNS` | `3` | Live runs per visitor per UTC day. |
+| `THIRTY_MODEL_RESEARCH` | `claude-haiku-5-5` | Research model. |
+| `THIRTY_MODEL_BLUEPRINT` | `claude-sonnet-5-5` | Blueprint model. |
+| `THIRTY_EFFORT_BLUEPRINT` | `low` | `low`, `medium`, `high`, `xhigh`, or `max`. |
+| `THIRTY_LIVE` | `on` | `off` disables live runs. Examples still open. |
+| `THIRTY_USER_AGENT` | `Mozilla/5.0 (compatible; BlueprintBot/1.0)` | User agent used when reading a site. |
+
+The route allows 90 seconds (`maxDuration`). On Vercel Hobby the platform caps a function at 60 seconds, which is also the pipeline's own deadline. A plan that allows 90 seconds gives the response time to finish after the deadline.
+
+Hand-drafted examples do not need any of these variables. Without the required ones, the form says live blueprints are off and the examples still open.
 
 ## Layout
 

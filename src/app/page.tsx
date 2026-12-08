@@ -1,11 +1,9 @@
 import CircuitTraces from "@/components/CircuitTraces";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import BlueprintDemo from "@/components/demo/BlueprintDemo";
 import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
-
-const BOOKING_URL =
-  "https://calendly.com/davinharding/1-on-1-discovery-call?utm_source=hardinglabs.io";
-const EMAIL_URL = `mailto:davinlharding+dev@gmail.com?subject=${encodeURIComponent("AI project for my business")}`;
+import { BOOKING_URL, ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
 
 const stats = [
   {
@@ -96,17 +94,12 @@ const processSteps = [
 ];
 
 const navLinks = [
+  { href: "#demo", label: "Blueprint" },
   { href: "#services", label: "Services" },
   { href: "#work", label: "Work" },
   { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];
-
-const ctaPrimary =
-  "group inline-flex items-center justify-center gap-2 rounded-full bg-teal-300 px-7 py-3 text-sm font-semibold text-[#04231e] transition hover:-translate-y-0.5 hover:bg-teal-200 hover:shadow-lg hover:shadow-teal-400/25";
-
-const ctaSecondary =
-  "group inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-3 text-sm font-semibold text-white/90 transition hover:border-white/40 hover:bg-white/5";
 
 function ArrowUpRight() {
   return (
@@ -261,6 +254,13 @@ export default function Home() {
                 Email Davin
               </a>
             </div>
+            <a
+              className="animate-fade-up inline-flex text-sm font-semibold text-teal-300 transition hover:text-teal-200"
+              style={{ animationDelay: "0.5s" }}
+              href="#demo"
+            >
+              See what we&apos;d build for you
+            </a>
           </div>
         </div>
       </section>
@@ -284,7 +284,26 @@ export default function Home() {
       </section>
 
       <main className="relative mx-auto w-full max-w-6xl px-6 sm:px-10">
-        <section id="services" className="scroll-mt-20 pt-24 sm:pt-32">
+        <section id="demo" className="scroll-mt-20 pt-24 sm:pt-32">
+          <Reveal>
+            <SectionHeading kicker="Try it">
+              See what we&apos;d{" "}
+              <em className="font-serif italic text-teal-300">build for you</em>.
+            </SectionHeading>
+          </Reveal>
+          <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-slate-200/70 sm:text-lg">
+            Enter your company website. In about 30 seconds you get a blueprint
+            of agents for the business: which one to build first, who each one
+            helps, the manual work it replaces, a formula to size the payoff,
+            and where a person approves the result.
+          </p>
+          <BlueprintDemo />
+        </section>
+
+        <section
+          id="services"
+          className="mt-24 scroll-mt-20 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32"
+        >
           <Reveal>
             <SectionHeading kicker="How to work with us">
               Start free. Pay for a plan.{" "}
