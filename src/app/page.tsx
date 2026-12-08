@@ -3,35 +3,36 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
 
-const stats = [
-  { value: "02", label: "Products live", detail: "Both taking payments today" },
+const products = [
   {
-    value: "~30s",
-    label: "Avg. delivery time",
-    detail: "Same speed across every product we ship",
+    name: "StageSnap",
+    href: "#stagesnap",
+    summary: "AI staging for real estate listing photos",
+    detail: "3 free credits to start, no card needed",
   },
   {
-    value: "E2E",
-    label: "Owned stack",
-    detail: "Design, product, billing, launch. Frontier models underneath.",
+    name: "Vibecation",
+    href: "#vibecation",
+    summary: "A trip plan built from your Instagram grid",
+    detail: "Travel DNA is free. The full itinerary is $7.",
   },
 ];
 
 const principles = [
   {
     number: "01",
-    title: "We own what we ship",
-    body: "Every product here is ours, end to end. We live with the results, so nothing goes out that we would not use ourselves.",
+    title: "Built from what users ask for",
+    body: "StageSnap's Day to Dusk and Sky and Weather modes exist because short term rental hosts asked for better ways to show their places. Advanced mode came from a demo where someone wanted to fill a pool.",
   },
   {
     number: "02",
-    title: "AI-native, end to end",
-    body: "Design, development, iteration, deployment, and how the business runs all lean on AI. That is how we move this fast without a big team.",
+    title: "Live means a stranger can buy it",
+    body: "A product counts as shipped here once someone we've never met can pay for it. StageSnap runs on Stripe subscriptions and Vibecation is a $7 one-off checkout.",
   },
   {
     number: "03",
     title: "Small on purpose",
-    body: "We stay small enough that everyone touches the whole stack, from model pipelines to UX to billing. Decisions take minutes, and there is nowhere for quality to hide.",
+    body: "The person who builds the model pipeline also sets up the billing and answers the support email. Decisions take minutes and problems get fixed by whoever caused them.",
   },
 ];
 
@@ -153,17 +154,18 @@ export default function Home() {
               className="animate-fade-up text-balance text-[2.6rem] font-medium leading-[1.05] sm:text-6xl lg:text-7xl"
               style={{ animationDelay: "0.2s" }}
             >
-              We build and ship AI products that feel like{" "}
-              <em className="font-serif italic text-teal-300">magic</em>.
+              AI products that do one job{" "}
+              <em className="font-serif italic text-teal-300">well</em>.
             </h1>
 
             <p
               className="animate-fade-up max-w-xl text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg"
               style={{ animationDelay: "0.3s" }}
             >
-              Harding Labs is an independent product studio led by Davin
-              Harding. Two products are live and taking payments right now. Try
-              them and see what 30 seconds of AI can do to a photo or a trip.
+              Harding Labs is an independent product studio run by Davin
+              Harding. Right now that means 2 products. StageSnap stages real
+              estate listing photos and Vibecation plans a trip from your
+              Instagram grid. Both are live, so you can go try them.
             </p>
 
             <div
@@ -179,7 +181,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                About the founder
+                About Davin
                 <ArrowUpRight />
               </a>
             </div>
@@ -188,18 +190,21 @@ export default function Home() {
       </section>
 
       <section className="relative border-y border-white/[0.06]">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-white/[0.06] max-sm:divide-y sm:grid-cols-3 sm:divide-x">
-          {stats.map((stat, index) => (
-            <Reveal key={stat.label} delay={index * 80}>
-              <div className="space-y-1.5 px-6 py-8 sm:px-8 sm:py-10">
-                <p className="font-serif text-4xl text-teal-300 sm:text-5xl">
-                  {stat.value}
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-white/[0.06] max-sm:divide-y sm:grid-cols-2 sm:divide-x">
+          {products.map((product, index) => (
+            <Reveal key={product.name} delay={index * 80}>
+              <a
+                href={product.href}
+                className="group block space-y-1.5 px-6 py-8 transition-colors hover:bg-white/[0.02] sm:px-10 sm:py-10"
+              >
+                <p className="font-serif text-3xl text-teal-300 sm:text-4xl">
+                  {product.name}
                 </p>
-                <p className="text-sm font-semibold">{stat.label}</p>
+                <p className="text-sm font-semibold">{product.summary}</p>
                 <p className="text-xs leading-relaxed text-slate-200/55">
-                  {stat.detail}
+                  {product.detail}
                 </p>
-              </div>
+              </a>
             </Reveal>
           ))}
         </div>
@@ -209,11 +214,8 @@ export default function Home() {
         <section id="work" className="pt-24 sm:pt-32">
           <Reveal>
             <SectionHeading kicker="The work">
-              Shipped, live, and{" "}
-              <em className="font-serif italic text-teal-300">
-                earning their keep
-              </em>
-              .
+              What&apos;s live right{" "}
+              <em className="font-serif italic text-teal-300">now</em>.
             </SectionHeading>
           </Reveal>
 
@@ -228,19 +230,18 @@ export default function Home() {
                     </span>
                   </p>
                   <h3 className="text-balance text-2xl font-medium leading-snug sm:text-3xl">
-                    Real staging takes hours. StageSnap takes 30 seconds.
+                    Fix the listing photo you already took.
                   </h3>
                   <p className="text-pretty text-base leading-relaxed text-slate-200/70">
-                    Bad listing photos usually are not anyone&apos;s fault. Sellers
-                    and FSBO hosts shoot their own rooms, and high-volume
-                    agents and brokerages rarely have hours to spare getting
-                    every photo pixel-perfect before a listing goes live.
-                    StageSnap closes that gap: declutter a lived-in room,
-                    empty it out, or furnish it with generative AI in about 30
-                    seconds, versus the 2 to 4 hours a real staging job takes.
+                    Most listing photos get taken in a hurry by the seller, the
+                    host or an agent between showings. StageSnap cleans them up
+                    afterward. Upload a photo and it can clear the clutter,
+                    empty the room, furnish it in one of 30 design styles or
+                    turn a daytime exterior into dusk. A traditional staging
+                    job takes 2-4 hours. This takes about 30 seconds a photo.
                   </p>
                   <p className="text-sm text-slate-200/50">
-                    Drag the sliders. Those are real outputs, not mockups.
+                    Drag the sliders to compare. Both are real StageSnap outputs.
                   </p>
                   <a
                     className={ctaPrimary}
@@ -284,17 +285,18 @@ export default function Home() {
                     </span>
                   </p>
                   <h3 className="text-balance text-2xl font-medium leading-snug sm:text-3xl">
-                    Your Instagram already knows your next trip.
+                    Drop your @ and find out where to travel next.
                   </h3>
                   <p className="text-pretty text-base leading-relaxed text-slate-200/70">
-                    Drop your handle and Vibecation reads your grid: the
-                    colors, the places, the pace. Thirty seconds later you get
-                    a Travel DNA profile, three destinations that match it, and
-                    a $7 day-by-day plan you can refine with Polo, the built-in
-                    trip agent.
+                    Vibecation reads your last 30 or so public posts and works
+                    out how you like to travel. You get a Travel DNA (your
+                    traveler archetype plus 3 destinations that fit it) for
+                    free, with no account. The full day-by-day itinerary is $7,
+                    and you can tweak it by chatting with Polo, a parrot who is
+                    also a travel agent.
                   </p>
                   <p className="text-sm text-slate-200/50">
-                    That is the actual product, not a mockup.
+                    Private account or no Instagram? There&apos;s a 5 question quiz instead.
                   </p>
                   <a
                     className={ctaPrimary}
@@ -324,8 +326,8 @@ export default function Home() {
         >
           <Reveal>
             <SectionHeading kicker="The studio">
-              How we{" "}
-              <em className="font-serif italic text-teal-300">work</em>.
+              How the studio{" "}
+              <em className="font-serif italic text-teal-300">works</em>.
             </SectionHeading>
           </Reveal>
           <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-3">
@@ -355,17 +357,16 @@ export default function Home() {
               <div className="space-y-6 text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg">
                 <p>
                   I started Harding Labs because I wanted to own something
-                  myself. Building applications with AI is what genuinely
-                  excites me, and I wanted a place where that work ships under
-                  my name instead of someone else's.
+                  myself. I like building with AI, and I wanted a place where I
+                  could take an idea from a blank repo all the way to a
+                  checkout page.
                 </p>
                 <p>
-                  So that is what this studio does. I set the direction, and
-                  we build the whole thing and put it in front of paying
-                  users. StageSnap and Vibecation are the proof so far. If you
-                  are hiring, or building something adjacent, and want to know
-                  how any of it works under the hood, ask me. I like talking
-                  about the unglamorous parts.
+                  StageSnap and Vibecation are the first 2. I built both from
+                  scratch and I run them day to day. If you&apos;re hiring or
+                  building something nearby and want to know how any of it
+                  works, ask me. I like talking about the unglamorous parts
+                  (billing, and what happens when the model gets it wrong).
                 </p>
                 <div className="flex items-center gap-4 pt-2">
                   <div>
@@ -401,9 +402,9 @@ export default function Home() {
                   <em className="font-serif italic text-teal-300">hello</em>.
                 </h2>
                 <p className="text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg">
-                  Hiring for an AI product role, exploring a collaboration, or
-                  just curious how something here was built? Reach out. Email
-                  gets answered fastest.
+                  Hiring for an AI product role, want to build something
+                  together or just curious how one of these works? Get in
+                  touch.
                 </p>
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                   <a
