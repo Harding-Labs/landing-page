@@ -19,10 +19,27 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+const title = "Harding Labs | AI consulting and custom AI agents";
+const description =
+  "Harding Labs builds custom AI agents that take repetitive work off your team, with human approval gates built in. Start with a free 15-minute assessment. Two of our own AI products are live with paying users.";
+
 export const metadata: Metadata = {
-  title: "Harding Labs — AI product studio",
-  description:
-    "Harding Labs is an independent AI product studio led by Davin Harding. StageSnap declutters, empties, or furnishes listing photos in about 30 seconds. Vibecation turns an Instagram grid into a trip plan. Both are live.",
+  metadataBase: new URL("https://hardinglabs.io"),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Harding Labs",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({

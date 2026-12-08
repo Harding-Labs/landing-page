@@ -1,6 +1,6 @@
 # Harding Labs: Landing Page
 
-The marketing site for **Harding Labs**, an independent AI product studio. It introduces the studio, showcases the live products ([StageSnap](https://stagesnap.xyz) and [Vibecation](https://vibecation.xyz)), and links to the founder's portfolio.
+The marketing site for **Harding Labs**, an AI consultancy that builds custom AI agents for businesses. It lays out the services and process, uses the studio's live products ([StageSnap](https://stagesnap.xyz) and [Vibecation](https://vibecation.xyz)) as proof of work, and books free assessment calls.
 
 **Live:** [hardinglabs.io](https://hardinglabs.io)
 
@@ -8,7 +8,7 @@ The marketing site for **Harding Labs**, an independent AI product studio. It in
 
 - Animated hero with SVG circuit traces and a branded loading animation
 - Interactive before/after slider for StageSnap's AI staging results
-- Scroll-reveal sections for the work, studio principles, and contact
+- Scroll-reveal sections for services, the work, the client process, and contact
 - Fully static and responsive, with no client-side data fetching
 
 ## Stack

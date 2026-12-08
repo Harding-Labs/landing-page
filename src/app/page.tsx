@@ -3,41 +3,102 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
 
+const BOOKING_URL =
+  "https://calendly.com/davinharding/1-on-1-discovery-call?utm_source=hardinglabs.io";
+const EMAIL_URL = `mailto:davinlharding+dev@gmail.com?subject=${encodeURIComponent("AI project for my business")}`;
+
 const stats = [
-  { value: "02", label: "Products live", detail: "Both taking payments today" },
   {
-    value: "~30s",
-    label: "Avg. delivery time",
-    detail: "Same speed across every product we ship",
+    value: "02",
+    label: "AI products in production",
+    detail: "Both live with paying users today",
   },
   {
     value: "E2E",
-    label: "Owned stack",
-    detail: "Design, product, billing, launch. Frontier models underneath.",
+    label: "One team, start to finish",
+    detail: "Scoping, build, launch, and support",
+  },
+  {
+    value: "Yours",
+    label: "You own what we build",
+    detail: "Code, prompts, and accounts stay with your business",
   },
 ];
 
-const principles = [
+const offers = [
   {
     number: "01",
-    title: "We own what we ship",
-    body: "Every product here is ours, end to end. We live with the results, so nothing goes out that we would not use ourselves.",
+    title: "Free assessment",
+    price: "Free",
+    priceNote: "15 minutes",
+    body: "A short call to find one process that is costing your team time, and the AI fix for it.",
+    items: [
+      "One pain point, named and sized",
+      "A plain answer on whether AI is the right fix",
+      "No pitch deck, no obligation",
+    ],
   },
   {
     number: "02",
-    title: "AI-native, end to end",
-    body: "Design, development, iteration, deployment, and how the business runs all lean on AI. That is how we move this fast without a big team.",
+    title: "AI audit",
+    price: "$999",
+    priceNote: "Fixed price",
+    body: "We walk through your manual processes over screen-share, then hand you a written plan.",
+    items: [
+      "Report of every AI opportunity we find",
+      "Expected ROI for each one",
+      "Implementation plan you can build with us or anyone else",
+    ],
   },
   {
     number: "03",
-    title: "Small on purpose",
-    body: "We stay small enough that everyone touches the whole stack, from model pipelines to UX to billing. Decisions take minutes, and there is nowhere for quality to hide.",
+    title: "Agent build",
+    price: "From $5k",
+    priceNote: "Scoped up front",
+    body: "Custom AI agents built into the tools your team already uses, with a person in the loop.",
+    items: [
+      "Human approval gates on anything that sends, spends, or edits",
+      "Connected to your real systems and data",
+      "Launched, tested on real work, and handed over",
+    ],
+  },
+];
+
+const processSteps = [
+  {
+    number: "01",
+    title: "Assess",
+    body: "A free 15-minute call. You tell us where the hours go, and we point at the one process where an agent would pay off first.",
+    doneWhen:
+      "You know whether AI fits that process and what the next step costs.",
+  },
+  {
+    number: "02",
+    title: "Audit",
+    body: "A screen-share walkthrough of how the work gets done today, followed by a written report of opportunities, ROI, and an implementation plan.",
+    doneWhen:
+      "You have a prioritized plan you could hand to us or to anyone else.",
+  },
+  {
+    number: "03",
+    title: "Build",
+    body: "We build the agent against your real tools and data, with approval gates wherever a person should sign off. The code and accounts are yours.",
+    doneWhen:
+      "The agent is handling real work in your workflow and your team has signed off on it.",
+  },
+  {
+    number: "04",
+    title: "Support",
+    body: "After launch we monitor the agent, fix what breaks, tune it as your process changes, and add the next automation when you are ready.",
+    doneWhen:
+      "You decide. Support runs month to month, and the system stays yours either way.",
   },
 ];
 
 const navLinks = [
+  { href: "#services", label: "Services" },
   { href: "#work", label: "Work" },
-  { href: "#studio", label: "Studio" },
+  { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -84,6 +145,19 @@ function SectionHeading({
   );
 }
 
+function ClientNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5 border-l-2 border-teal-300/60 pl-4">
+      <p className="text-xs uppercase tracking-[0.2em] text-teal-300/90">
+        For your business
+      </p>
+      <p className="text-pretty text-sm leading-relaxed text-slate-100/85">
+        {children}
+      </p>
+    </div>
+  );
+}
+
 function LiveBadge({ name }: { name: string }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-slate-100/85">
@@ -121,11 +195,11 @@ export default function Home() {
             </div>
             <a
               className="group inline-flex items-center gap-1.5 rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-1.5 text-xs font-semibold text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/20"
-              href="https://davin.io"
+              href={BOOKING_URL}
               target="_blank"
               rel="noreferrer"
             >
-              Meet Davin
+              Book a call
               <ArrowUpRight />
             </a>
           </div>
@@ -153,34 +227,38 @@ export default function Home() {
               className="animate-fade-up text-balance text-[2.6rem] font-medium leading-[1.05] sm:text-6xl lg:text-7xl"
               style={{ animationDelay: "0.2s" }}
             >
-              We build and ship AI products that feel like{" "}
-              <em className="font-serif italic text-teal-300">magic</em>.
+              We build AI agents that take{" "}
+              <em className="font-serif italic text-teal-300">
+                repetitive work
+              </em>{" "}
+              off your team.
             </h1>
 
             <p
               className="animate-fade-up max-w-xl text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg"
               style={{ animationDelay: "0.3s" }}
             >
-              Harding Labs is an independent product studio led by Davin
-              Harding. Two products are live and taking payments right now. Try
-              them and see what 30 seconds of AI can do to a photo or a trip.
+              Harding Labs ships production AI. Two of our own products are
+              live and taking payments today. Now we build custom agents for
+              businesses, from the first scoping call through launch and
+              support.
             </p>
 
             <div
               className="animate-fade-up flex flex-col gap-3 pt-2 sm:flex-row"
               style={{ animationDelay: "0.4s" }}
             >
-              <a className={ctaPrimary} href="#work">
-                See the work
-              </a>
               <a
-                className={ctaSecondary}
-                href="https://davin.io"
+                className={ctaPrimary}
+                href={BOOKING_URL}
                 target="_blank"
                 rel="noreferrer"
               >
-                About the founder
+                Book a free 15-minute assessment
                 <ArrowUpRight />
+              </a>
+              <a className={ctaSecondary} href={EMAIL_URL}>
+                Email Davin
               </a>
             </div>
           </div>
@@ -206,12 +284,78 @@ export default function Home() {
       </section>
 
       <main className="relative mx-auto w-full max-w-6xl px-6 sm:px-10">
-        <section id="work" className="pt-24 sm:pt-32">
+        <section id="services" className="scroll-mt-20 pt-24 sm:pt-32">
           <Reveal>
-            <SectionHeading kicker="The work">
-              Shipped, live, and{" "}
+            <SectionHeading kicker="How to work with us">
+              Start free. Pay for a plan.{" "}
               <em className="font-serif italic text-teal-300">
-                earning their keep
+                Then we build it
+              </em>
+              .
+            </SectionHeading>
+          </Reveal>
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-3">
+            {offers.map((offer, index) => (
+              <Reveal key={offer.number} delay={index * 100} className="h-full">
+                <div className="flex h-full flex-col gap-5 bg-[#0a0e0d] p-8 transition-colors hover:bg-[#0d1211] sm:p-10">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="font-serif text-3xl text-teal-300/70">
+                      {offer.number}
+                    </span>
+                    <span className="text-xs uppercase tracking-[0.2em] text-slate-200/50">
+                      {offer.priceNote}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-semibold">{offer.title}</h3>
+                    <p className="font-serif text-4xl text-teal-300">
+                      {offer.price}
+                    </p>
+                  </div>
+                  <p className="text-sm leading-relaxed text-slate-200/65">
+                    {offer.body}
+                  </p>
+                  <ul className="space-y-2.5 border-t border-white/[0.06] pt-5 text-sm text-slate-200/75">
+                    {offer.items.map((item) => (
+                      <li key={item} className="flex gap-3">
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-teal-300" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-2xl text-pretty text-sm leading-relaxed text-slate-200/60">
+                Once an agent is live, we can stay on for ongoing support on a
+                monthly retainer: monitoring, fixes, tuning, and the next
+                automation when you are ready for it.
+              </p>
+              <a
+                className={`${ctaPrimary} shrink-0`}
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Book the free assessment
+                <ArrowUpRight />
+              </a>
+            </div>
+          </Reveal>
+        </section>
+
+        <section
+          id="work"
+          className="mt-24 scroll-mt-20 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32"
+        >
+          <Reveal>
+            <SectionHeading kicker="Proof">
+              We ship our own AI first.{" "}
+              <em className="font-serif italic text-teal-300">
+                Both are live
               </em>
               .
             </SectionHeading>
@@ -239,6 +383,11 @@ export default function Home() {
                     empty it out, or furnish it with generative AI in about 30
                     seconds, versus the 2 to 4 hours a real staging job takes.
                   </p>
+                  <ClientNote>
+                    Run a real estate business? This is the kind of image
+                    pipeline we can wire into your listing workflow, built with
+                    the same process and stack we use for every client agent.
+                  </ClientNote>
                   <p className="text-sm text-slate-200/50">
                     Drag the sliders. Those are real outputs, not mockups.
                   </p>
@@ -293,6 +442,12 @@ export default function Home() {
                     a $7 day-by-day plan you can refine with Polo, the built-in
                     trip agent.
                   </p>
+                  <ClientNote>
+                    Polo takes a plain-language request and turns it into
+                    changes to a real plan. That is the pattern behind the
+                    agents we build for your team, with a person approving the
+                    steps that matter.
+                  </ClientNote>
                   <p className="text-sm text-slate-200/50">
                     That is the actual product, not a mockup.
                   </p>
@@ -319,25 +474,32 @@ export default function Home() {
         </section>
 
         <section
-          id="studio"
-          className="mt-24 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32"
+          id="process"
+          className="mt-24 scroll-mt-20 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32"
         >
           <Reveal>
-            <SectionHeading kicker="The studio">
+            <SectionHeading kicker="The process">
               How we{" "}
-              <em className="font-serif italic text-teal-300">work</em>.
+              <em className="font-serif italic text-teal-300">work</em>{" "}
+              together.
             </SectionHeading>
           </Reveal>
-          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-3">
-            {principles.map((principle, index) => (
-              <Reveal key={principle.number} delay={index * 100} className="h-full">
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
+            {processSteps.map((step, index) => (
+              <Reveal key={step.number} delay={index * 100} className="h-full">
                 <div className="flex h-full flex-col gap-5 bg-[#0a0e0d] p-8 transition-colors hover:bg-[#0d1211] sm:p-10">
                   <span className="font-serif text-3xl text-teal-300/70">
-                    {principle.number}
+                    {step.number}
                   </span>
-                  <h3 className="text-lg font-semibold">{principle.title}</h3>
+                  <h3 className="text-lg font-semibold">{step.title}</h3>
                   <p className="text-sm leading-relaxed text-slate-200/65">
-                    {principle.body}
+                    {step.body}
+                  </p>
+                  <p className="mt-auto border-t border-white/[0.06] pt-5 text-sm leading-relaxed text-slate-100/85">
+                    <span className="mr-2 text-xs uppercase tracking-[0.2em] text-teal-300/90">
+                      Done when
+                    </span>
+                    {step.doneWhen}
                   </p>
                 </div>
               </Reveal>
@@ -348,24 +510,20 @@ export default function Home() {
         <section className="mt-24 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32">
           <Reveal>
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-              <SectionHeading kicker="From the founder">
-                Why this studio{" "}
-                <em className="font-serif italic text-teal-300">exists</em>.
+              <SectionHeading kicker="Who builds it">
+                You work with the{" "}
+                <em className="font-serif italic text-teal-300">builder</em>.
               </SectionHeading>
               <div className="space-y-6 text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg">
                 <p>
-                  I started Harding Labs because I wanted to own something
-                  myself. Building applications with AI is what genuinely
-                  excites me, and I wanted a place where that work ships under
-                  my name instead of someone else's.
+                  Harding Labs is led by Davin Harding, a senior full-stack AI
+                  engineer based in the Fort Lauderdale and West Palm Beach
+                  area. The person on your first call is the person who scopes,
+                  builds, and supports your system.
                 </p>
                 <p>
-                  So that is what this studio does. I set the direction, and
-                  we build the whole thing and put it in front of paying
-                  users. StageSnap and Vibecation are the proof so far. If you
-                  are hiring, or building something adjacent, and want to know
-                  how any of it works under the hood, ask me. I like talking
-                  about the unglamorous parts.
+                  We work with small and medium businesses across North
+                  America, and in person if you are in South Florida.
                 </p>
                 <div className="flex items-center gap-4 pt-2">
                   <div>
@@ -397,41 +555,29 @@ export default function Home() {
               <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-400/15 blur-3xl" />
               <div className="relative max-w-2xl space-y-6">
                 <h2 className="text-balance text-3xl font-medium leading-tight sm:text-5xl">
-                  Say{" "}
-                  <em className="font-serif italic text-teal-300">hello</em>.
+                  Have a process eating your{" "}
+                  <em className="font-serif italic text-teal-300">
+                    team&apos;s time
+                  </em>
+                  ?
                 </h2>
                 <p className="text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg">
-                  Hiring for an AI product role, exploring a collaboration, or
-                  just curious how something here was built? Reach out. Email
-                  gets answered fastest.
+                  Book a free 15-minute assessment. We will find one pain point
+                  and the AI fix for it. If it is not a fit for an agent, we
+                  will tell you that too.
                 </p>
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row">
                   <a
                     className={ctaPrimary}
-                    href="https://davin.io"
+                    href={BOOKING_URL}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Contact Davin
+                    Book a free 15-minute assessment
                     <ArrowUpRight />
                   </a>
-                  <a
-                    className={ctaSecondary}
-                    href="https://stagesnap.xyz"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    stagesnap.xyz
-                    <ArrowUpRight />
-                  </a>
-                  <a
-                    className={ctaSecondary}
-                    href="https://vibecation.xyz"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    vibecation.xyz
-                    <ArrowUpRight />
+                  <a className={ctaSecondary} href={EMAIL_URL}>
+                    Prefer email? Write to Davin
                   </a>
                 </div>
               </div>
