@@ -20,9 +20,9 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Harding Labs — AI product studio",
+  title: "Harding Labs | AI product studio",
   description:
-    "Harding Labs is an independent AI product studio led by Davin Harding. StageSnap declutters, empties, or furnishes listing photos in about 30 seconds. Vibecation turns an Instagram grid into a trip plan. Both are live.",
+    "Harding Labs is an independent AI product studio run by Davin Harding. StageSnap stages real estate listing photos in about 30 seconds. Vibecation turns an Instagram grid into a trip plan. Both are live.",
 };
 
 export default function RootLayout({
