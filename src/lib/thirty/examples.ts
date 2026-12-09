@@ -7,19 +7,7 @@ const ALL: readonly StoredBlueprint[] = [allbirds, linear, sweetgreen].map((raw)
   parseStoredBlueprint(raw)
 );
 
-export type ExampleLink = { slug: string; name: string; label: string };
-
-const LABELS: Record<string, string> = {
-  "example-allbirds": "direct-to-consumer apparel",
-  "example-linear": "B2B software",
-  "example-sweetgreen": "multi-location restaurants",
-};
-
-export const EXAMPLE_LINKS: readonly ExampleLink[] = ALL.map((bp) => ({
-  slug: bp.slug,
-  name: bp.company.name,
-  label: LABELS[bp.slug] ?? "",
-}));
+export { EXAMPLE_LINKS, type ExampleLink } from "./exampleLinks";
 
 export function getExample(slug: string): StoredBlueprint | null {
   return ALL.find((bp) => bp.slug === slug) ?? null;

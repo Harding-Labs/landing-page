@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { analyticsIds, track } from "@/lib/analytics/track";
 import { ERRORS, errorMessage, isErrorCode, type ErrorCode, type NextStep } from "@/lib/thirty/errors";
 import type { RunEvent } from "@/lib/thirty/events";
 import { isValidSlug } from "@/lib/thirty/slug";
-import type { StoredBlueprint } from "@/lib/thirty/schema";
 import {
   applyRunEvent,
   displayHost,
@@ -14,7 +15,7 @@ import {
   type ConsoleStep,
 } from "./runModel";
 
-export type RunPhase = "idle" | "submitting" | "running" | "loading" | "ready" | "error";
+export type RunPhase = "idle" | "submitting" | "running" | "navigating" | "error";
 
 type ClientErrorCode = ErrorCode | "lost" | "offline";
 
@@ -38,40 +39,20 @@ function formatRetry(code: ClientErrorCode, seconds?: number): string | null {
   return null;
 }
 
-function isStoredBlueprint(value: unknown): value is StoredBlueprint {
-  if (!value || typeof value !== "object") return false;
-  const record = value as { slug?: unknown; company?: { name?: unknown }; blueprint?: { agents?: unknown } };
-  return typeof record.slug === "string" && typeof record.company?.name === "string" && Array.isArray(record.blueprint?.agents);
-}
-
-function remember(slug: string | null) {
-  const url = new URL(window.location.href);
-  url.searchParams.delete("demo_error");
-  if (slug) {
-    url.searchParams.set("demo", slug);
-    url.hash = "demo";
-  } else {
-    url.searchParams.delete("demo");
-    if (url.hash === "#demo") url.hash = "";
-  }
-  window.history.replaceState(null, "", url);
-}
-
-async function fetchBlueprint(slug: string): Promise<StoredBlueprint> {
-  const response = await fetch(`/api/blueprint/${slug}`, { headers: { Accept: "application/json" } });
-  const data: unknown = await response.json().catch(() => null);
-  if (!response.ok || !isStoredBlueprint(data)) {
-    throw new Error("blueprint missing");
-  }
-  return data;
+function secondsBucket(ms: number): string {
+  const s = ms / 1000;
+  if (s < 15) return "<15";
+  if (s < 30) return "15-30";
+  if (s < 45) return "30-45";
+  return "45+";
 }
 
 export function useBlueprintDemo() {
+  const router = useRouter();
   const [phase, setPhase] = useState<RunPhase>("idle");
   const [url, setUrl] = useState("");
   const [host, setHost] = useState("");
   const [steps, setSteps] = useState<ConsoleStep[]>([]);
-  const [blueprint, setBlueprint] = useState<StoredBlueprint | null>(null);
   const [error, setError] = useState<RunError | null>(null);
   const [statusLine, setStatusLine] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -82,6 +63,7 @@ export function useBlueprintDemo() {
   const busyRef = useRef(false);
   const mountedRef = useRef(true);
   const startRef = useRef(0);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -89,6 +71,7 @@ export function useBlueprintDemo() {
     return () => {
       mountedRef.current = false;
       abortRef.current?.abort();
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
     };
   }, []);
 
@@ -98,45 +81,45 @@ export function useBlueprintDemo() {
     setError(err);
     setPhase("error");
     setStatusLine(null);
+    if (err.code !== "lost") track("blueprint_failed", { code: err.code });
   }, []);
 
-  const openSlug = useCallback(
-    async (slug: string) => {
-      if (busyRef.current || !isValidSlug(slug)) return;
-      busyRef.current = true;
-      cancelledRef.current = false;
-      setError(null);
-      setSteps([]);
-      setPhase("loading");
-      setStatusLine(slug.startsWith("example-") ? "Opening the example." : "Opening the blueprint.");
-      try {
-        const next = await fetchBlueprint(slug);
-        if (!mountedRef.current || cancelledRef.current) return;
-        busyRef.current = false;
-        setBlueprint(next);
-        setPhase("ready");
-        setStatusLine(null);
-        remember(slug);
-      } catch {
-        if (!mountedRef.current || cancelledRef.current) return;
-        showError({ code: "internal", message: errorMessage("internal") });
-      }
-    },
-    [showError],
-  );
+  const reset = useCallback(() => {
+    cancelledRef.current = true;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    busyRef.current = false;
+    if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    setPhase("idle");
+    setSteps([]);
+    setError(null);
+    setStatusLine(null);
+  }, []);
 
+  // Coming Back from a blueprint page can restore this page from the
+  // back/forward cache mid-navigation. Start over instead of showing a
+  // finished run that leads nowhere.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) reset();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [reset]);
+
+  // Links shared before blueprints had their own pages used ?demo=<slug>.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("demo");
-    const demoError = params.get("demo_error");
     if (slug && isValidSlug(slug)) {
-      void openSlug(slug);
+      router.replace(`/b/${slug}`);
       return;
     }
+    const demoError = params.get("demo_error");
     if (!demoError) return;
     const code = demoError.replace(/-/g, "_");
     if (isErrorCode(code)) showError({ code, message: errorMessage(code) });
-  }, [openSlug, showError]);
+  }, [router, showError]);
 
   useEffect(() => {
     if (phase !== "running" && phase !== "submitting") return;
@@ -167,12 +150,12 @@ export function useBlueprintDemo() {
       const guess = displayHost(rawUrl);
       setHost(guess);
       setSteps(initialSteps(guess));
-      setBlueprint(null);
       setError(null);
       setStatusLine(null);
       startRef.current = Date.now();
       setElapsedMs(0);
       setPhase("submitting");
+      track("blueprint_started", { input_host: guess });
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -187,7 +170,7 @@ export function useBlueprintDemo() {
         response = await fetch("/api/blueprint", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
-          body: JSON.stringify({ url: rawUrl, website_confirm: honeypot }),
+          body: JSON.stringify({ url: rawUrl, website_confirm: honeypot, ...analyticsIds() }),
           signal: controller.signal,
         });
       } catch {
@@ -268,20 +251,16 @@ export function useBlueprintDemo() {
 
       if (cancelledRef.current || !mountedRef.current) return;
       if (terminal?.t === "done") {
-        setPhase("loading");
-        setStatusLine(cached ? "Already drafted that one. Opening it." : "Blueprint ready.");
-        try {
-          const next = await fetchBlueprint(terminal.slug);
-          if (!mountedRef.current || cancelledRef.current) return;
-          busyRef.current = false;
-          setBlueprint(next);
-          setPhase("ready");
-          setStatusLine(null);
-          remember(terminal.slug);
-        } catch {
-          if (!mountedRef.current || cancelledRef.current) return;
-          showError({ code: "lost", message: CLIENT_ERRORS.lost.message });
+        const slug = terminal.slug;
+        setPhase("navigating");
+        setStatusLine(cached ? "Already drafted that one. Opening it." : "Blueprint ready. Opening it.");
+        if (!cached) {
+          setSteps((prev) =>
+            prev.map((step) => (step.status === "active" || step.status === "pending" ? { ...step, status: "done" } : step)),
+          );
         }
+        track("blueprint_done", { cached, slug, seconds: secondsBucket(Date.now() - startRef.current) });
+        navTimerRef.current = setTimeout(() => router.push(`/b/${slug}`), cached ? 500 : 700);
         return;
       }
       if (terminal?.t === "error") {
@@ -291,30 +270,17 @@ export function useBlueprintDemo() {
       }
       showError({ code: "lost", message: CLIENT_ERRORS.lost.message });
     },
-    [applyEvent, showError],
+    [applyEvent, router, showError],
   );
-
-  const reset = useCallback(() => {
-    cancelledRef.current = true;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    busyRef.current = false;
-    setPhase("idle");
-    setSteps([]);
-    setBlueprint(null);
-    setError(null);
-    setStatusLine(null);
-    remember(null);
-  }, []);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (phase !== "idle" && phase !== "error" && phase !== "ready") return;
+    if (phase !== "idle" && phase !== "error") return;
     const honeypot = String(new FormData(event.currentTarget).get("website_confirm") ?? "");
     void start(url, honeypot);
   };
 
-  const busy = phase === "submitting" || phase === "running" || phase === "loading";
+  const busy = phase === "submitting" || phase === "running" || phase === "navigating";
   const next: readonly NextStep[] = error
     ? error.code === "lost" || error.code === "offline"
       ? CLIENT_ERRORS[error.code].next
@@ -328,7 +294,6 @@ export function useBlueprintDemo() {
     setUrl,
     host,
     steps,
-    blueprint,
     error,
     next,
     offersExamples: next.includes("examples"),
@@ -338,9 +303,8 @@ export function useBlueprintDemo() {
     slow: elapsedMs >= SLOW_RUN_MS,
     hydrated,
     onSubmit,
-    openSlug,
     retry: () => void start(url),
-    reset: phase === "loading" ? undefined : reset,
+    reset: phase === "navigating" ? undefined : reset,
   };
 }
 

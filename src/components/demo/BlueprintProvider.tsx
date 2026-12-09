@@ -26,25 +26,17 @@ export default function BlueprintProvider({ children }: { children: React.ReactN
   const demo = useBlueprintDemo();
   const design = demo.steps.find((step) => step.id === "design");
   const activeStep = demo.steps.find((step) => step.status === "active")?.id ?? null;
-  const liveAgents = design?.details ?? [];
-  const finished = demo.blueprint?.blueprint.agents.map((agent) => agent.name) ?? [];
-  const agents = demo.busy ? liveAgents : finished;
-  const teamComplete = demo.busy
-    ? design !== undefined && design.status !== "pending" && design.status !== "active"
-    : finished.length > 0;
+  const agents = design?.details ?? [];
+  const teamComplete = design !== undefined && design.status !== "pending" && design.status !== "active";
   const typedHost = looksLikeWebsite(demo.url) ? displayHost(demo.url) : null;
 
   const run: BlueprintRun = {
     ...demo,
     activeStep,
-    slots: agentSlots(agents, {
-      showNames: demo.busy || finished.length > 0,
-      designing: activeStep === "design",
-      teamComplete,
-    }),
+    slots: agentSlots(agents, { busy: demo.busy, designing: activeStep === "design", teamComplete }),
     typedHost,
-    drawingHost: demo.busy ? demo.host : (demo.blueprint?.source.host ?? typedHost ?? ""),
-    checked: demo.phase === "ready" && demo.blueprint !== null,
+    drawingHost: demo.busy ? demo.host : (typedHost ?? ""),
+    checked: demo.phase === "navigating",
   };
 
   return <BlueprintContext.Provider value={run}>{children}</BlueprintContext.Provider>;

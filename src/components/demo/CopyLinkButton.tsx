@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ctaSecondary } from "@/lib/site";
 
-export default function CopyLinkButton() {
+export default function CopyLinkButton({ fallbackUrl }: { fallbackUrl: string }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const [url, setUrl] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -16,7 +16,8 @@ export default function CopyLinkButton() {
   }, [state]);
 
   const copy = async () => {
-    const href = window.location.href;
+    const here = new URL(window.location.href);
+    const href = here.pathname.startsWith("/b/") ? `${here.origin}${here.pathname}` : fallbackUrl;
     setUrl(href);
     try {
       await navigator.clipboard.writeText(href);

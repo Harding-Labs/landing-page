@@ -44,9 +44,9 @@ export default function AgentCard({ agent, index, isFirstBuild }: AgentCardProps
             </span>
           ) : null}
         </div>
-        <h4 id={`agent-${index}-name`} className="text-lg font-semibold [overflow-wrap:anywhere]">
+        <h3 id={`agent-${index}-name`} className="text-lg font-semibold [overflow-wrap:anywhere]">
           {agent.name}
-        </h4>
+        </h3>
         <p className="text-sm leading-relaxed text-slate-200/70">{agent.role}</p>
         {value ? (
           <div className="border-l-2 border-teal-300/70 pl-3">

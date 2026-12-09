@@ -100,14 +100,14 @@ export type AgentSlot = { name?: string; state: "drafted" | "drafting" | "open" 
 
 export function agentSlots(
   agents: readonly string[],
-  run: { showNames: boolean; designing: boolean; teamComplete: boolean }
+  run: { busy: boolean; designing: boolean; teamComplete: boolean }
 ): AgentSlot[] {
   const count = Math.min(MAX_AGENTS, Math.max(DEFAULT_AGENT_SLOTS, agents.length));
   return Array.from({ length: count }, (_, i): AgentSlot => {
-    const name = run.showNames ? agents[i] : undefined;
+    const name = run.busy ? agents[i] : undefined;
     if (name) return { name, state: "drafted" };
-    if (run.showNames && run.teamComplete) return { state: "unused" };
-    if (run.designing && i === agents.length) return { state: "drafting" };
+    if (run.busy && run.teamComplete) return { state: "unused" };
+    if (run.busy && run.designing && i === agents.length) return { state: "drafting" };
     return { state: "open" };
   });
 }

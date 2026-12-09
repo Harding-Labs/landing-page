@@ -1,5 +1,4 @@
-export const BOOKING_URL =
-  "https://calendly.com/davinharding/1-on-1-discovery-call?utm_source=hardinglabs.io";
+export const SITE_URL = "https://hardinglabs.io";
 
 export const CONTACT_EMAIL = "davinlharding+dev@gmail.com";
 

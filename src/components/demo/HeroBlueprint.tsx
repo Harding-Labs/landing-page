@@ -1,8 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import ArrowUpRight from "@/components/ArrowUpRight";
-import { BOOKING_URL, ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
+import CallLink from "@/components/CallLink";
+import { track } from "@/lib/analytics/track";
+import { EXAMPLE_LINKS } from "@/lib/thirty/exampleLinks";
+import { ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
 import BlueprintDrawing from "./BlueprintDrawing";
 import { useBlueprintRun, type BlueprintRun } from "./BlueprintProvider";
 import { RUN_PROMISE } from "./runModel";
@@ -12,12 +16,6 @@ const RESTING_INK = 0.14;
 
 const noSubscribe = () => () => {};
 const todayIso = () => new Date().toISOString().slice(0, 10);
-
-export const EXAMPLES = [
-  { slug: "example-allbirds", name: "Allbirds", label: "direct-to-consumer apparel" },
-  { slug: "example-linear", name: "Linear", label: "B2B software" },
-  { slug: "example-sweetgreen", name: "sweetgreen", label: "multi-location restaurants" },
-] as const;
 
 function UrlForm({ run }: { run: BlueprintRun }) {
   const { error } = run;
@@ -80,10 +78,10 @@ function RunError({ run }: { run: BlueprintRun }) {
             </button>
           ) : null}
           {next.includes("book_call") ? (
-            <a className={ctaPrimary} href={BOOKING_URL} target="_blank" rel="noreferrer">
+            <CallLink className={ctaPrimary} from="error">
               Book a free 15-minute assessment
               <ArrowUpRight />
-            </a>
+            </CallLink>
           ) : null}
         </div>
       ) : null}
@@ -150,24 +148,25 @@ function RunConsole({ run }: { run: BlueprintRun }) {
   );
 }
 
-function ExampleLinks({ run }: { run: BlueprintRun }) {
+export function ExampleLinks({ offered = false }: { offered?: boolean }) {
   return (
     <div className="mt-6 max-w-xl">
       <p className="text-sm text-slate-200/60">
-        {run.offersExamples ? "Open a hand-drafted example instead:" : "Or open a hand-drafted example:"}
+        {offered ? "Open a hand-drafted example instead:" : "Or open a hand-drafted example:"}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Hand-drafted example blueprints">
-        {EXAMPLES.map((example) => (
+        {EXAMPLE_LINKS.map((example) => (
           <li key={example.slug}>
-            <button
-              type="button"
-              disabled={run.busy}
-              onClick={() => void run.openSlug(example.slug)}
-              className="inline-flex items-baseline gap-2 rounded-full border border-white/10 bg-background/60 px-3.5 py-1.5 text-left text-sm backdrop-blur-sm transition hover:border-teal-300/40 hover:bg-white/[0.05] disabled:opacity-50"
+            <Link
+              href={`/b/${example.slug}`}
+              onClick={() => track("example_opened", { example: example.slug, via: "links" })}
+              className={`inline-flex items-baseline gap-2 rounded-full border px-3.5 py-1.5 text-left text-sm backdrop-blur-sm transition hover:border-teal-300/40 hover:bg-white/[0.05] ${
+                offered ? "border-teal-300/50 bg-teal-300/10" : "border-white/10 bg-background/60"
+              }`}
             >
               <span className="font-semibold text-white">{example.name}</span>
-              <span className="text-slate-200/45">{example.label}</span>
-            </button>
+              {example.label ? <span className="text-slate-200/45">{example.label}</span> : null}
+            </Link>
           </li>
         ))}
       </ul>
@@ -177,7 +176,7 @@ function ExampleLinks({ run }: { run: BlueprintRun }) {
 
 function drawingCaption(run: BlueprintRun, typed: number, progress: number): string {
   if (run.busy) return run.activeStep === "check" ? "Checking the drawing" : "Drafting";
-  if (run.checked) return "Blueprint ready below";
+  if (run.checked) return "Blueprint ready";
   if (typed === 0) return "Type your website to start the drawing";
   return progress < 1 ? "Keep typing" : "Ready to draft";
 }
@@ -207,14 +206,14 @@ export default function HeroBlueprint({ children }: { children: React.ReactNode 
                   {run.statusLine ?? RUN_PROMISE}
                 </p>
               )}
-              <ExampleLinks run={run} />
+              <ExampleLinks offered={run.offersExamples} />
             </>
           )}
           <p className="mt-7 max-w-xl text-sm text-slate-200/55">
             Rather talk it through?{" "}
-            <a className="font-semibold text-teal-300 hover:text-teal-200" href={BOOKING_URL} target="_blank" rel="noreferrer">
+            <CallLink className="font-semibold text-teal-300 hover:text-teal-200" from="hero">
               Book a free 15-minute assessment
-            </a>{" "}
+            </CallLink>{" "}
             or{" "}
             <a className="font-semibold text-teal-300 hover:text-teal-200" href={EMAIL_URL}>
               email Davin

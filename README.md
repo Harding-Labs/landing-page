@@ -21,6 +21,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Vercel
 ```bash
 npm install
 npm run dev     # http://localhost:3000
+npm test        # vitest: pipeline, handler, analytics, call funnel
 ```
 
 To exercise the blueprint pipeline locally without a model key, run with `THIRTY_MOCK=1`. That flag is ignored when `VERCEL_ENV=production`.
@@ -50,6 +51,17 @@ Optional:
 | `THIRTY_LIVE` | `on` | `off` disables live runs. Examples still open. |
 | `THIRTY_USER_AGENT` | `Mozilla/5.0 (compatible; BlueprintBot/1.0)` | User agent used when reading a site. |
 
+Analytics (optional; without a key nothing is sent to PostHog):
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `NEXT_PUBLIC_POSTHOG_KEY` | empty | PostHog project token (public). Browser events go through the `/relay-hl` rewrite in `next.config.ts`; run events are sent from the server. |
+| `NEXT_PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingest host for server-side events. |
+
+Events: `blueprint_started`, `blueprint_done`, `blueprint_failed`, `example_opened`, `blueprint_cta_call` (with `from`), and on `/call` the Calendly funnel `call_calendar_viewed`, `call_time_selected`, `call_booked`, `call_link_opened`. The server adds `blueprint_run` (outcome, cost, tokens, timing) and `blueprint_cache_hit`. Visit any page with `?internal=1` to mark your browser as internal in PostHog; `?internal=0` clears it.
+
+Each blueprint has its own page at `/b/<slug>` with a social preview image. Every booking button goes through `/call`, which embeds Calendly and tags the booking with the blueprint that led there.
+
 The route allows 90 seconds (`maxDuration`). On Vercel Hobby the platform caps a function at 60 seconds, which is also the pipeline's own deadline. A plan that allows 90 seconds gives the response time to finish after the deadline.
 
 Hand-drafted examples do not need any of these variables. Without the required ones, the form says live blueprints are off and the examples still open.
@@ -57,8 +69,11 @@ Hand-drafted examples do not need any of these variables. Without the required o
 ## Layout
 
 ```text
-src/app/          page, layout, global styles and icons
-src/components/   BeforeAfterSlider, CircuitTraces, LoadingAnimation, Reveal
+src/app/          home page, /b/[slug] blueprint pages, /call, /sorry/[code], api/blueprint
+src/components/   site header and footer, CircuitTraces, LoadingAnimation, Reveal
+src/components/demo/  hero form and drawing, blueprint view, org chart, agent cards, run receipt
+src/lib/thirty/   blueprint pipeline (ported from davin.io), call funnel
+src/lib/analytics/  PostHog client and server capture
 docs/             design notes
 ```
 

@@ -1,3 +1,5 @@
+import { captureServerEvent, type ReportEvent } from "@/lib/analytics/server";
+import { sanitizeAnalyticsId } from "@/lib/analytics/config";
 import { getConfig, isLiveEnabled, isMockMode, isProduction, LIMITS, type ThirtyConfig } from "./config";
 import { releaseBudget, reserveBudget } from "./budget";
 import { errorMessage, errorStatus, isErrorCode, sorryParam, type ErrorCode } from "./errors";
@@ -15,15 +17,7 @@ import {
   visitorId,
 } from "./limits";
 import { MOCK_MODELS, MOCK_PRERUN_CODES, mockStages, mockTrigger } from "./mock";
-import {
-  liveStages,
-  newRunId,
-  RunEmitter,
-  runPipeline,
-  type BlueprintReport,
-  type RunContext,
-  type RunOutcome,
-} from "./pipeline";
+import { liveStages, newRunId, RunEmitter, runPipeline, type RunContext, type RunOutcome } from "./pipeline";
 import { parseStoredBlueprint, type StoredBlueprint } from "./schema";
 import { getStore, keys, StoreError, type Store } from "./store";
 import { normalizeInput } from "./url";
@@ -36,7 +30,7 @@ export type HandlerDeps = {
   config: () => ThirtyConfig;
   startRun: (ctx: RunContext, emitter: RunEmitter, store: Store, mock: boolean) => Promise<RunOutcome>;
   keepAlive: (work: Promise<unknown>) => void;
-  report: BlueprintReport;
+  report: ReportEvent;
   now: () => number;
   sleep: (ms: number) => Promise<void>;
   lockPollMs: number;
@@ -62,7 +56,7 @@ export const defaultDeps: Omit<HandlerDeps, "keepAlive"> = {
   isProduction,
   config: getConfig,
   startRun: defaultStartRun,
-  report: async () => undefined,
+  report: captureServerEvent,
   now: Date.now,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   lockPollMs: LIMITS.lockPollMs,
@@ -88,10 +82,7 @@ type Mode = "json" | "form";
 
 function errorResponse(mode: Mode, code: ErrorCode, host?: string | null, retryAfterSec?: number): Response {
   if (mode === "form") {
-    return new Response(null, {
-      status: 303,
-      headers: { ...NO_STORE, Location: `/?demo_error=${sorryParam(code)}#demo` },
-    });
+    return new Response(null, { status: 303, headers: { ...NO_STORE, Location: `/sorry/${sorryParam(code)}` } });
   }
   const headers: Record<string, string> = { ...NO_STORE, "Content-Type": "application/json" };
   if (retryAfterSec) headers["Retry-After"] = String(retryAfterSec);
@@ -104,7 +95,7 @@ function errorResponse(mode: Mode, code: ErrorCode, host?: string | null, retryA
 }
 
 function redirectToBlueprint(slug: string): Response {
-  return new Response(null, { status: 303, headers: { ...NO_STORE, Location: `/?demo=${slug}#demo` } });
+  return new Response(null, { status: 303, headers: { ...NO_STORE, Location: `/b/${slug}` } });
 }
 
 function ndjson(events: RunEvent[]): Response {
@@ -162,6 +153,8 @@ function streamEmitter(emitter: RunEmitter, dropEarly = false): Response {
 type ParsedBody = {
   url: unknown;
   honeypot: string;
+  phId?: string;
+  phSession?: string;
 };
 
 async function parseBody(request: Request, mode: Mode): Promise<ParsedBody | null> {
@@ -182,10 +175,12 @@ async function parseBody(request: Request, mode: Mode): Promise<ParsedBody | nul
       return null;
     }
     if (!data || typeof data !== "object") return null;
-    const { url, website_confirm } = data as Record<string, unknown>;
+    const { url, website_confirm, ph_id, ph_session } = data as Record<string, unknown>;
     return {
       url,
       honeypot: typeof website_confirm === "string" ? website_confirm : "",
+      phId: sanitizeAnalyticsId(ph_id),
+      phSession: sanitizeAnalyticsId(ph_session),
     };
   }
   const params = new URLSearchParams(text);
@@ -319,7 +314,8 @@ function openVisit(request: Request, accepted: Accepted, deps: HandlerDeps, requ
     store: deps.getStore(),
     visitor,
     analytics: {
-      distinctId: `visitor:${visitor}`,
+      distinctId: accepted.body.phId ?? `visitor:${visitor}`,
+      sessionId: accepted.body.phSession,
     },
     now: new Date(requestStartedAt),
     requestStartedAt,
@@ -343,7 +339,7 @@ function normalizeTarget(v: Visit): Response | Target {
   return { host, hostname: input.hostname, extraPath: input.extraPath, trigger, earlyMock };
 }
 
-function reportInBackground(deps: HandlerDeps, event: Parameters<BlueprintReport>[0]): void {
+function reportInBackground(deps: HandlerDeps, event: Parameters<ReportEvent>[0]): void {
   try {
     deps.keepAlive(deps.report(event));
   } catch (err) {

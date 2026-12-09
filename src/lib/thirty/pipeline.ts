@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
+import { captureServerEvent, type ReportEvent } from "@/lib/analytics/server";
 import { getConfig, LIMITS, type ThirtyConfig } from "./config";
 import {
   costUsd,
@@ -115,15 +116,6 @@ export type RunContext = {
   };
 };
 
-export type BlueprintReport = (event: {
-  event: string;
-  distinctId: string;
-  sessionId?: string;
-  properties?: Record<string, unknown>;
-  set?: Record<string, unknown>;
-  setOnce?: Record<string, unknown>;
-}) => Promise<unknown>;
-
 export type RunDeps = {
   store: Store;
   stages: Stages;
@@ -132,7 +124,7 @@ export type RunDeps = {
   now?: () => number;
   slugFor?: (host: string) => string;
   log?: (line: string) => void;
-  report?: BlueprintReport;
+  report?: ReportEvent;
   mock?: boolean;
   deadlineMs?: number;
   minMsForDesignRetry?: number;
@@ -473,7 +465,7 @@ async function recordRun(run: Run, outcome: RunOutcome, spend: { actualUsd: numb
       outcome: outcome.ok ? "done" : outcome.code,
     })
   );
-  await (deps.report ?? (async () => undefined))({
+  await (deps.report ?? captureServerEvent)({
     event: "blueprint_run",
     distinctId: ctx.analytics.distinctId,
     sessionId: ctx.analytics.sessionId,

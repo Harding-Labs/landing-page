@@ -1,12 +1,13 @@
 import ArrowUpRight from "@/components/ArrowUpRight";
 import CircuitTraces from "@/components/CircuitTraces";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import CallLink from "@/components/CallLink";
 import BlueprintProvider from "@/components/demo/BlueprintProvider";
-import BlueprintResults from "@/components/demo/BlueprintResults";
 import HeroBlueprint from "@/components/demo/HeroBlueprint";
-import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
-import { BOOKING_URL, ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
+import { ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
 
 const stats = [
   {
@@ -96,14 +97,6 @@ const processSteps = [
   },
 ];
 
-const navLinks = [
-  { href: "#top", label: "Blueprint" },
-  { href: "#services", label: "Services" },
-  { href: "#work", label: "Work" },
-  { href: "#process", label: "Process" },
-  { href: "#contact", label: "Contact" },
-];
-
 function SectionHeading({
   kicker,
   children,
@@ -150,41 +143,7 @@ export default function Home() {
   return (
     <BlueprintProvider>
     <div className="dot-grid relative min-h-screen overflow-x-hidden bg-background text-foreground">
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-background/80 backdrop-blur-md">
-        <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
-          <a href="#top" className="flex items-center gap-2.5">
-            <HardingMark className="h-7 w-7" data-splash-target="mark" />
-            <span
-              className="text-sm font-semibold tracking-[0.18em] uppercase"
-              data-splash-target="name"
-            >
-              Harding Labs
-            </span>
-          </a>
-          <div className="flex items-center gap-6 text-sm text-slate-200/70">
-            <div className="hidden items-center gap-6 sm:flex">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  className="transition hover:text-white"
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-            <a
-              className="group inline-flex items-center gap-1.5 rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-1.5 text-xs font-semibold text-teal-200 transition hover:border-teal-300/60 hover:bg-teal-300/20"
-              href={BOOKING_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Book a call
-              <ArrowUpRight />
-            </a>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <section id="top" className="relative scroll-mt-24 overflow-hidden">
         <div className="absolute inset-0 opacity-90">
@@ -226,7 +185,6 @@ export default function Home() {
         </div>
       </section>
 
-      <BlueprintResults />
 
       <section className="relative border-y border-white/[0.06]">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-white/[0.06] max-sm:divide-y sm:grid-cols-3 sm:divide-x">
@@ -300,15 +258,10 @@ export default function Home() {
                 monthly retainer: monitoring, fixes, tuning, and the next
                 automation when you are ready for it.
               </p>
-              <a
-                className={`${ctaPrimary} shrink-0`}
-                href={BOOKING_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <CallLink className={`${ctaPrimary} shrink-0`} from="services">
                 Book the free assessment
                 <ArrowUpRight />
-              </a>
+              </CallLink>
             </div>
           </Reveal>
         </section>
@@ -533,15 +486,10 @@ export default function Home() {
                   will tell you that too.
                 </p>
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                  <a
-                    className={ctaPrimary}
-                    href={BOOKING_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <CallLink className={ctaPrimary} from="contact">
                     Book a free 15-minute assessment
                     <ArrowUpRight />
-                  </a>
+                  </CallLink>
                   <a className={ctaSecondary} href={EMAIL_URL}>
                     Prefer email? Write to Davin
                   </a>
@@ -551,45 +499,7 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <footer className="border-t border-white/[0.06] pb-10 pt-12">
-          <div className="flex flex-col items-start justify-between gap-4 text-xs text-slate-200/55 sm:flex-row sm:items-center">
-            <span>© 2026 Harding Labs. All rights reserved.</span>
-            <div className="flex items-center gap-5">
-              <a
-                className="transition hover:text-white"
-                href="https://stagesnap.xyz"
-                target="_blank"
-                rel="noreferrer"
-              >
-                StageSnap
-              </a>
-              <a
-                className="transition hover:text-white"
-                href="https://vibecation.xyz"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Vibecation
-              </a>
-              <a
-                className="transition hover:text-white"
-                href="https://davin.io"
-                target="_blank"
-                rel="noreferrer"
-              >
-                davin.io
-              </a>
-            </div>
-          </div>
-          <div className="@container -mx-6 overflow-hidden sm:-mx-10">
-            <p
-              aria-hidden
-              className="text-outline mt-10 select-none whitespace-nowrap text-center text-[calc(100cqw/7.8)] font-semibold leading-none tracking-tight"
-            >
-              HARDING LABS
-            </p>
-          </div>
-        </footer>
+        <SiteFooter />
       </main>
     </div>
     </BlueprintProvider>
