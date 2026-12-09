@@ -107,3 +107,153 @@ body {
     animation: none;
   }
 }
+
+/* Blueprint org chart (ported from davin.io) */
+.org-chart {
+  --org-line: rgba(255, 255, 255, 0.12);
+}
+.org-chart__agents {
+  --org-gap: 0.75rem;
+  position: relative;
+  display: grid;
+  gap: var(--org-gap);
+  padding-left: 1.5rem;
+  list-style: none;
+}
+.org-chart__agents::before {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  top: calc(var(--org-gap) * -1);
+  bottom: 1.4rem;
+  width: 1px;
+  background: var(--org-line);
+}
+.org-chart__agent {
+  position: relative;
+}
+.org-chart__agent::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 1.4rem;
+  width: 1rem;
+  height: 1px;
+  background: var(--org-line);
+}
+.org-chart__gate {
+  position: absolute;
+  left: -1.35rem;
+  top: 0.9rem;
+  z-index: 1;
+}
+.org-chart__stem {
+  display: none;
+}
+@media (min-width: 768px) {
+  .org-chart__agents {
+    grid-template-columns: repeat(var(--org-cols), minmax(0, 1fr));
+    padding-left: 0;
+    padding-top: 1.75rem;
+  }
+  .org-chart__agents::before {
+    top: 0;
+    bottom: auto;
+    height: 1px;
+    width: auto;
+    left: calc((100% - (var(--org-cols) - 1) * var(--org-gap)) / var(--org-cols) / 2);
+    right: calc((100% - (var(--org-cols) - 1) * var(--org-gap)) / var(--org-cols) / 2);
+  }
+  .org-chart__agent::before {
+    left: 50%;
+    top: -1.75rem;
+    width: 1px;
+    height: 1.75rem;
+  }
+  .org-chart__gate {
+    left: 50%;
+    top: -1.35rem;
+    transform: translateX(-50%);
+  }
+  .org-chart__stem {
+    display: block;
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 auto;
+    background: var(--org-line);
+  }
+}
+
+/* Hero blueprint drawing (ported from davin.io) */
+.drafting-construct {
+  fill: none;
+  stroke: rgba(242, 245, 244, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.drafting-construct--filled,
+.drafting-mask {
+  fill: var(--background);
+}
+.drafting-ink {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+.drafting-t {
+  font: 500 7.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+.drafting-t--strong {
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--foreground);
+}
+.drafting-t--label {
+  font-size: 6.5px;
+}
+.drafting-t--value {
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: var(--foreground);
+}
+.drafting-t--tight {
+  font-size: 7.5px;
+}
+.drafting-t--ink {
+  fill: var(--accent);
+}
+.drafting-drawing--narrow .drafting-t,
+.drafting-drawing--narrow .drafting-t--label {
+  font-size: 9.5px;
+}
+.drafting-drawing--narrow .drafting-t--strong,
+.drafting-drawing--narrow .drafting-t--value {
+  font-size: 10.5px;
+}
+.drafting-fade {
+  transition: opacity 0.45s ease;
+}
+.drafting-pop {
+  animation: drafting-pop 0.5s ease both;
+}
+@keyframes drafting-pop {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drafting-ink,
+  .drafting-fade {
+    transition: none;
+  }
+  .drafting-pop {
+    animation: none;
+  }
+}

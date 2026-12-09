@@ -1,6 +1,9 @@
+import ArrowUpRight from "@/components/ArrowUpRight";
 import CircuitTraces from "@/components/CircuitTraces";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
-import BlueprintDemo from "@/components/demo/BlueprintDemo";
+import BlueprintProvider from "@/components/demo/BlueprintProvider";
+import BlueprintResults from "@/components/demo/BlueprintResults";
+import HeroBlueprint from "@/components/demo/HeroBlueprint";
 import HardingMark from "@/components/HardingMark";
 import Reveal from "@/components/Reveal";
 import { BOOKING_URL, ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
@@ -94,29 +97,12 @@ const processSteps = [
 ];
 
 const navLinks = [
-  { href: "#demo", label: "Blueprint" },
+  { href: "#top", label: "Blueprint" },
   { href: "#services", label: "Services" },
   { href: "#work", label: "Work" },
   { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];
-
-function ArrowUpRight() {
-  return (
-    <svg
-      className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M4 12L12 4M12 4H5.5M12 4v6.5" />
-    </svg>
-  );
-}
 
 function SectionHeading({
   kicker,
@@ -162,6 +148,7 @@ function LiveBadge({ name }: { name: string }) {
 
 export default function Home() {
   return (
+    <BlueprintProvider>
     <div className="dot-grid relative min-h-screen overflow-x-hidden bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-background/80 backdrop-blur-md">
         <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
@@ -206,8 +193,8 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
         <div className="pointer-events-none absolute -right-40 top-10 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl" />
 
-        <div className="pointer-events-none relative mx-auto flex min-h-[88dvh] w-full max-w-6xl flex-col justify-center px-6 py-24 sm:px-10">
-          <div className="pointer-events-auto max-w-4xl space-y-8">
+        <div className="pointer-events-none relative mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-6xl flex-col justify-center px-6 py-14 sm:px-10 sm:py-20">
+          <HeroBlueprint>
             <div
               className="animate-fade-up flex flex-wrap items-center gap-3"
               style={{ animationDelay: "0.1s" }}
@@ -217,7 +204,7 @@ export default function Home() {
             </div>
 
             <h1
-              className="animate-fade-up text-balance text-[2.6rem] font-medium leading-[1.05] sm:text-6xl lg:text-7xl"
+              className="animate-fade-up text-balance text-[2.4rem] font-medium leading-[1.05] sm:text-5xl xl:text-6xl"
               style={{ animationDelay: "0.2s" }}
             >
               We build AI agents that take{" "}
@@ -231,39 +218,15 @@ export default function Home() {
               className="animate-fade-up max-w-xl text-pretty text-base leading-relaxed text-slate-200/75 sm:text-lg"
               style={{ animationDelay: "0.3s" }}
             >
-              Harding Labs ships production AI. Two of our own products are
-              live and taking payments today. Now we build custom agents for
-              businesses, from the first scoping call through launch and
-              support.
+              Enter your website. In about 30 seconds you get a blueprint of
+              the agents we&apos;d build for your business, and which one to
+              build first.
             </p>
-
-            <div
-              className="animate-fade-up flex flex-col gap-3 pt-2 sm:flex-row"
-              style={{ animationDelay: "0.4s" }}
-            >
-              <a
-                className={ctaPrimary}
-                href={BOOKING_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Book a free 15-minute assessment
-                <ArrowUpRight />
-              </a>
-              <a className={ctaSecondary} href={EMAIL_URL}>
-                Email Davin
-              </a>
-            </div>
-            <a
-              className="animate-fade-up inline-flex text-sm font-semibold text-teal-300 transition hover:text-teal-200"
-              style={{ animationDelay: "0.5s" }}
-              href="#demo"
-            >
-              See what we&apos;d build for you
-            </a>
-          </div>
+          </HeroBlueprint>
         </div>
       </section>
+
+      <BlueprintResults />
 
       <section className="relative border-y border-white/[0.06]">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 divide-white/[0.06] max-sm:divide-y sm:grid-cols-3 sm:divide-x">
@@ -284,22 +247,6 @@ export default function Home() {
       </section>
 
       <main className="relative mx-auto w-full max-w-6xl px-6 sm:px-10">
-        <section id="demo" className="scroll-mt-20 pt-24 sm:pt-32">
-          <Reveal>
-            <SectionHeading kicker="Try it">
-              See what we&apos;d{" "}
-              <em className="font-serif italic text-teal-300">build for you</em>.
-            </SectionHeading>
-          </Reveal>
-          <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-slate-200/70 sm:text-lg">
-            Enter your company website. In about 30 seconds you get a blueprint
-            of agents for the business: which one to build first, who each one
-            helps, the manual work it replaces, a formula to size the payoff,
-            and where a person approves the result.
-          </p>
-          <BlueprintDemo />
-        </section>
-
         <section
           id="services"
           className="mt-24 scroll-mt-20 border-t border-white/[0.06] pt-24 sm:mt-32 sm:pt-32"
@@ -645,5 +592,6 @@ export default function Home() {
         </footer>
       </main>
     </div>
+    </BlueprintProvider>
   );
 }

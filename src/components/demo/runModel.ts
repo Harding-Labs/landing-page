@@ -1,4 +1,4 @@
-import { STEP_ORDER, stepLabel, type RunEvent, type StepId } from "@/lib/thirty/events";
+import { MAX_AGENTS, STEP_ORDER, stepLabel, type RunEvent, type StepId } from "@/lib/thirty/events";
 
 export type ConsoleStepStatus = "pending" | "active" | "done" | "skipped" | "failed";
 
@@ -92,4 +92,22 @@ export function applyRunEvent(prev: ConsoleStep[], event: RunEvent): ConsoleStep
       return unreachable;
     }
   }
+}
+
+export const DEFAULT_AGENT_SLOTS = 4;
+
+export type AgentSlot = { name?: string; state: "drafted" | "drafting" | "open" | "unused" };
+
+export function agentSlots(
+  agents: readonly string[],
+  run: { showNames: boolean; designing: boolean; teamComplete: boolean }
+): AgentSlot[] {
+  const count = Math.min(MAX_AGENTS, Math.max(DEFAULT_AGENT_SLOTS, agents.length));
+  return Array.from({ length: count }, (_, i): AgentSlot => {
+    const name = run.showNames ? agents[i] : undefined;
+    if (name) return { name, state: "drafted" };
+    if (run.showNames && run.teamComplete) return { state: "unused" };
+    if (run.designing && i === agents.length) return { state: "drafting" };
+    return { state: "open" };
+  });
 }
