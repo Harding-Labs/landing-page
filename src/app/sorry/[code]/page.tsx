@@ -4,14 +4,14 @@ import ArrowUpRight from "@/components/ArrowUpRight";
 import CallLink from "@/components/CallLink";
 import SitePage from "@/components/SitePage";
 import BlueprintProvider from "@/components/demo/BlueprintProvider";
-import HeroBlueprint from "@/components/demo/HeroBlueprint";
+import BlueprintStage from "@/components/demo/BlueprintStage";
 import { ERROR_CODES, ERRORS, codeFromSorryParam, errorMessage, sorryParam } from "@/lib/thirty/errors";
 import { ctaPrimary } from "@/lib/site";
 
 type Params = Promise<{ code: string }>;
 
 // Where the no-JavaScript form lands when a run fails. With JavaScript the
-// same errors show inline in the hero instead.
+// same errors show inline on /blueprint instead.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -29,11 +29,13 @@ export default async function SorryPage({ params }: { params: Params }) {
   if (!code) notFound();
 
   return (
-    <SitePage>
-      <BlueprintProvider>
-        <div className="flex min-h-[80dvh] items-center py-16">
-          <HeroBlueprint>
-            <h1 className="text-balance text-4xl font-medium sm:text-5xl">That did not work.</h1>
+    <SitePage
+      stage={
+        <BlueprintProvider>
+          <BlueprintStage>
+            <h1 id="blueprint-title" className="text-balance text-4xl font-medium sm:text-5xl">
+              That did not work.
+            </h1>
             <p role="alert" className="max-w-xl text-pretty text-base leading-relaxed text-slate-100/85 sm:text-lg">
               {errorMessage(code)}
             </p>
@@ -43,9 +45,9 @@ export default async function SorryPage({ params }: { params: Params }) {
                 <ArrowUpRight />
               </CallLink>
             ) : null}
-          </HeroBlueprint>
-        </div>
-      </BlueprintProvider>
-    </SitePage>
+          </BlueprintStage>
+        </BlueprintProvider>
+      }
+    />
   );
 }

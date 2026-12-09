@@ -146,7 +146,7 @@ export default function BlueprintView({ blueprint: stored }: { blueprint: Stored
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
         <CopyLinkButton fallbackUrl={`${SITE_URL}/b/${stored.slug}`} />
-        <Link href="/#top" className={ctaSecondary}>
+        <Link href="/blueprint" className={ctaSecondary}>
           Draft another
         </Link>
         <Link href="/#work" className={ctaSecondary}>

@@ -28,7 +28,7 @@ To exercise the blueprint pipeline locally without a model key, run with `THIRTY
 
 ## Blueprint demo
 
-The demo is a port of the pipeline on [davin.io](https://davin.io) (`davinharding/davin-portfolio`, `src/lib/thirty`). The sites deploy separately, so the code is copied here rather than shared as a package.
+The tool lives at `/blueprint`. It is a port of the pipeline on [davin.io](https://davin.io) (`davinharding/davin-portfolio`, `src/lib/thirty`). The sites deploy separately, so the code is copied here rather than shared as a package.
 
 Live runs stay off until these are set in the deployment (do not commit them):
 
@@ -69,9 +69,9 @@ Hand-drafted examples do not need any of these variables. Without the required o
 ## Layout
 
 ```text
-src/app/          home page, /b/[slug] blueprint pages, /call, /sorry/[code], api/blueprint
+src/app/          home page, /blueprint tool, /b/[slug] blueprint pages, /call, /sorry/[code], api/blueprint
 src/components/   site header and footer, CircuitTraces, LoadingAnimation, Reveal
-src/components/demo/  hero form and drawing, blueprint view, org chart, agent cards, run receipt
+src/components/demo/  blueprint stage (form and drawing), blueprint view, org chart, agent cards, run receipt
 src/lib/thirty/   blueprint pipeline (ported from davin.io), call funnel
 src/lib/analytics/  PostHog client and server capture
 docs/             design notes

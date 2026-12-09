@@ -6,10 +6,10 @@ import HardingMark from "@/components/HardingMark";
 // "/#section" scrolls in place on the home page and navigates home from
 // every other page.
 const navLinks = [
-  { href: "/#top", label: "Blueprint" },
   { href: "/#services", label: "Services" },
   { href: "/#work", label: "Work" },
   { href: "/#process", label: "Process" },
+  { href: "/blueprint", label: "Free blueprint" },
   { href: "/#contact", label: "Contact" },
 ];
 
@@ -17,7 +17,7 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-background/80 backdrop-blur-md">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4 sm:px-10">
-        <Link href="/#top" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <HardingMark className="h-7 w-7" data-splash-target="mark" />
           <span className="text-sm font-semibold tracking-[0.18em] uppercase" data-splash-target="name">
             Harding Labs

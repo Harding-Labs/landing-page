@@ -15,6 +15,25 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // Blueprints used to open on the home page. Links shared from then carry
+  // ?demo=<slug> (a blueprint) or ?demo_error=<code> (a failed no-JS run).
+  async redirects() {
+    return [
+      {
+        source: "/",
+        has: [{ type: "query", key: "demo", value: "(?<slug>[a-z0-9][a-z0-9-]{2,70})" }],
+        destination: "/b/:slug",
+        permanent: false,
+      },
+      {
+        source: "/",
+        has: [{ type: "query", key: "demo_error", value: "(?<code>[a-z-]{2,40})" }],
+        destination: "/sorry/:code",
+        permanent: false,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {
@@ -23,7 +42,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
     ];

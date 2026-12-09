@@ -257,3 +257,98 @@ body {
     animation: none;
   }
 }
+
+/* Blueprint page: drafting paper with a brighter patch that follows the
+   pointer, and a glow that moves with each step of a run. */
+.drafting-paper {
+  isolation: isolate;
+  --paper-x: 72%;
+  --paper-y: 42%;
+}
+.drafting-paper::before,
+.drafting-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(45, 212, 191, var(--paper-minor)) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, var(--paper-minor)) 1px, transparent 1px),
+    linear-gradient(rgba(45, 212, 191, var(--paper-major)) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, var(--paper-major)) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  background-position: center top;
+}
+.drafting-paper::before {
+  --paper-minor: 0.03;
+  --paper-major: 0.06;
+}
+.drafting-paper::after {
+  --paper-minor: 0.12;
+  --paper-major: 0.24;
+  -webkit-mask-image: radial-gradient(280px circle at var(--paper-x) var(--paper-y), #000, transparent);
+  mask-image: radial-gradient(280px circle at var(--paper-x) var(--paper-y), #000, transparent);
+}
+.drafting-coords {
+  display: none;
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .drafting-coords {
+    display: block;
+  }
+}
+
+@property --stage-glow-x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --stage-glow-y {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 30%;
+}
+@property --stage-glow-alpha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.06;
+}
+.thirty-stage {
+  --stage-glow-x: 70%;
+  --stage-glow-y: 35%;
+  --stage-glow-alpha: 0.06;
+  background-image: radial-gradient(
+    ellipse 60% 50% at var(--stage-glow-x) var(--stage-glow-y),
+    rgba(45, 212, 191, var(--stage-glow-alpha)),
+    transparent 70%
+  );
+  transition: --stage-glow-x 1.2s ease, --stage-glow-y 1.2s ease, --stage-glow-alpha 1.2s ease;
+}
+.thirty-stage[data-step="validate"] { --stage-glow-x: 30%; --stage-glow-alpha: 0.08; }
+.thirty-stage[data-step="read"] { --stage-glow-x: 25%; --stage-glow-y: 45%; --stage-glow-alpha: 0.1; }
+.thirty-stage[data-step="research"] { --stage-glow-x: 45%; --stage-glow-y: 55%; --stage-glow-alpha: 0.12; }
+.thirty-stage[data-step="design"] { --stage-glow-x: 65%; --stage-glow-y: 50%; --stage-glow-alpha: 0.14; }
+.thirty-stage[data-step="check"] { --stage-glow-x: 75%; --stage-glow-y: 40%; --stage-glow-alpha: 0.15; }
+.thirty-stage[data-step="done"] { --stage-glow-x: 50%; --stage-glow-y: 40%; --stage-glow-alpha: 0.18; }
+
+.thirty-hero {
+  transition: font-size 200ms ease, margin 200ms ease;
+}
+[data-thirty-stage]:not([data-step="idle"]) .thirty-hero {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thirty-stage,
+  .thirty-stage[data-step] {
+    --stage-glow-x: 70%;
+    --stage-glow-y: 35%;
+    --stage-glow-alpha: 0.06;
+    transition: none;
+  }
+  .thirty-hero {
+    transition: none;
+  }
+}

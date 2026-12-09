@@ -22,7 +22,7 @@ const instrumentSerif = Instrument_Serif({
 
 const title = "Harding Labs | AI consulting and custom AI agents";
 const description =
-  "Harding Labs builds custom AI agents that take repetitive work off your team. Enter your website for a blueprint of what we would build, then book a free 15-minute assessment. Two of our own AI products are live with paying users.";
+  "AI consulting and custom AI agent builds. Harding Labs finds the work AI should be doing in your business, then builds agents that do it with a person signing off. Start with a free 15-minute assessment or a free agent blueprint.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hardinglabs.io"),

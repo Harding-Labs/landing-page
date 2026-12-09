@@ -35,7 +35,7 @@ export function analyticsIds(): { ph_id?: string; ph_session?: string } {
   }
 }
 
-export type CallCtaSource = "blueprint" | "error" | "header" | "hero" | "services" | "contact";
+export type CallCtaSource = "blueprint" | "error" | "header" | "hero" | "home" | "tool" | "services" | "contact";
 
 export function trackCallCta(from: CallCtaSource): void {
   track("blueprint_cta_call", { from });

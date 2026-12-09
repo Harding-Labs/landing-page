@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import ArrowUpRight from "@/components/ArrowUpRight";
 import CallLink from "@/components/CallLink";
-import { track } from "@/lib/analytics/track";
-import { EXAMPLE_LINKS } from "@/lib/thirty/exampleLinks";
 import { ctaPrimary, ctaSecondary, EMAIL_URL } from "@/lib/site";
 import BlueprintDrawing from "./BlueprintDrawing";
+import ExampleLinks from "./ExampleLinks";
 import { useBlueprintRun, type BlueprintRun } from "./BlueprintProvider";
 import { RUN_PROMISE } from "./runModel";
 
@@ -148,32 +146,6 @@ function RunConsole({ run }: { run: BlueprintRun }) {
   );
 }
 
-export function ExampleLinks({ offered = false }: { offered?: boolean }) {
-  return (
-    <div className="mt-6 max-w-xl">
-      <p className="text-sm text-slate-200/60">
-        {offered ? "Open a hand-drafted example instead:" : "Or open a hand-drafted example:"}
-      </p>
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Hand-drafted example blueprints">
-        {EXAMPLE_LINKS.map((example) => (
-          <li key={example.slug}>
-            <Link
-              href={`/b/${example.slug}`}
-              onClick={() => track("example_opened", { example: example.slug, via: "links" })}
-              className={`inline-flex items-baseline gap-2 rounded-full border px-3.5 py-1.5 text-left text-sm backdrop-blur-sm transition hover:border-teal-300/40 hover:bg-white/[0.05] ${
-                offered ? "border-teal-300/50 bg-teal-300/10" : "border-white/10 bg-background/60"
-              }`}
-            >
-              <span className="font-semibold text-white">{example.name}</span>
-              {example.label ? <span className="text-slate-200/45">{example.label}</span> : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function drawingCaption(run: BlueprintRun, typed: number, progress: number): string {
   if (run.busy) return run.activeStep === "check" ? "Checking the drawing" : "Drafting";
   if (run.checked) return "Blueprint ready";
@@ -181,58 +153,110 @@ function drawingCaption(run: BlueprintRun, typed: number, progress: number): str
   return progress < 1 ? "Keep typing" : "Ready to draft";
 }
 
-export default function HeroBlueprint({ children }: { children: React.ReactNode }) {
+// A brighter patch of grid follows the pointer, with a coordinate readout in
+// the corner, like a drafting table. Fine pointers only.
+function usePaperLight(stage: RefObject<HTMLElement | null>, readout: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || !window.matchMedia("(pointer: fine)").matches) return;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    const paint = () => {
+      frame = 0;
+      el.style.setProperty("--paper-x", `${x}px`);
+      el.style.setProperty("--paper-y", `${y}px`);
+      if (readout.current) {
+        const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
+        readout.current.textContent = `X ${pad(x)}  Y ${pad(y)}`;
+      }
+    };
+    const onMove = (event: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    el.addEventListener("pointermove", onMove);
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [stage, readout]);
+}
+
+// The full-screen blueprint tool: the heading and form on the left, the
+// drawing on the right, on drafting paper. Used by /blueprint and by the
+// no-JavaScript error page.
+export default function BlueprintStage({ children }: { children: React.ReactNode }) {
   const run = useBlueprintRun();
   const today = useSyncExternalStore(noSubscribe, todayIso, () => "");
+  const stageRef = useRef<HTMLElement>(null);
+  const readoutRef = useRef<HTMLParagraphElement>(null);
+  usePaperLight(stageRef, readoutRef);
 
   const typed = run.url.trim().length;
   const progress =
     run.busy || run.checked ? 1 : Math.max(RESTING_INK, Math.min(1, typed / CHARS_TO_FULL_INK));
+  const step = run.checked ? "done" : (run.activeStep ?? "idle");
 
   return (
-    <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
-      <div className="pointer-events-auto min-w-0 space-y-7">
-        {children}
-        <div className="animate-fade-up" style={{ animationDelay: "0.4s" }}>
-          {run.busy ? (
-            <RunConsole run={run} />
-          ) : (
-            <>
-              <UrlForm run={run} />
-              {run.error ? (
-                <RunError run={run} />
-              ) : (
-                <p id="blueprint-help" className="mt-3 max-w-xl text-sm text-slate-200/55">
-                  {run.statusLine ?? RUN_PROMISE}
-                </p>
-              )}
-              <ExampleLinks offered={run.offersExamples} />
-            </>
-          )}
-          <p className="mt-7 max-w-xl text-sm text-slate-200/55">
-            Rather talk it through?{" "}
-            <CallLink className="font-semibold text-teal-300 hover:text-teal-200" from="hero">
-              Book a free 15-minute assessment
-            </CallLink>{" "}
-            or{" "}
-            <a className="font-semibold text-teal-300 hover:text-teal-200" href={EMAIL_URL}>
-              email Davin
-            </a>
-            .
+    <section
+      ref={stageRef}
+      data-thirty-stage
+      data-step={step}
+      aria-labelledby="blueprint-title"
+      className="drafting-paper thirty-stage relative flex bg-background min-h-[calc(100dvh-61px)] flex-col"
+    >
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 py-12 sm:px-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-16">
+        <div className="min-w-0 space-y-7">
+          {children}
+          <div className="animate-fade-up" style={{ animationDelay: "0.3s" }}>
+            {run.busy ? (
+              <RunConsole run={run} />
+            ) : (
+              <>
+                <UrlForm run={run} />
+                {run.error ? (
+                  <RunError run={run} />
+                ) : (
+                  <p id="blueprint-help" className="mt-3 max-w-xl text-sm text-slate-200/55">
+                    {run.statusLine ?? RUN_PROMISE}
+                  </p>
+                )}
+                <ExampleLinks offered={run.offersExamples} />
+              </>
+            )}
+            <p className="mt-7 max-w-xl text-sm text-slate-200/55">
+              Rather talk it through?{" "}
+              <CallLink className="font-semibold text-teal-300 hover:text-teal-200" from="hero">
+                Book a free 15-minute assessment
+              </CallLink>{" "}
+              or{" "}
+              <a className="font-semibold text-teal-300 hover:text-teal-200" href={EMAIL_URL}>
+                email Davin
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+        <div
+          className={`animate-fade-up min-w-0 ${run.busy ? "hidden sm:block" : ""}`}
+          style={{ animationDelay: "0.4s" }}
+        >
+          <BlueprintDrawing run={run} progress={progress} today={today} />
+          <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200/45" aria-hidden="true">
+            {drawingCaption(run, typed, progress)}
           </p>
         </div>
       </div>
-      <div
-        className={`animate-fade-up pointer-events-auto min-w-0 ${run.busy ? "hidden sm:block" : ""}`}
-        style={{ animationDelay: "0.5s" }}
+      <p
+        ref={readoutRef}
+        className="drafting-coords pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] tracking-[0.14em] text-slate-200/40"
+        aria-hidden="true"
       >
-        <div className="rounded-2xl border border-white/[0.06] bg-background/60 p-4 backdrop-blur-sm sm:p-6">
-          <BlueprintDrawing run={run} progress={progress} today={today} />
-        </div>
-        <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-slate-200/45" aria-hidden="true">
-          {drawingCaption(run, typed, progress)}
-        </p>
-      </div>
-    </div>
+        X 0000  Y 0000
+      </p>
+    </section>
   );
 }
