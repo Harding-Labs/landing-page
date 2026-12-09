@@ -72,8 +72,8 @@ const offers = [
   {
     number: "02",
     title: "AI audit",
-    price: "$999",
-    priceNote: "Fixed price",
+    price: "Fixed fee",
+    priceNote: "Quoted on the call",
     body: "We sit in on how the work actually gets done, over screen-share, then hand you a written plan.",
     items: [
       "Every AI opportunity we find, ranked",
@@ -84,8 +84,8 @@ const offers = [
   {
     number: "03",
     title: "Agent build",
-    price: "From $5k",
-    priceNote: "Scoped up front",
+    price: "Fixed scope",
+    priceNote: "Quoted up front",
     body: "Custom AI agents wired into the tools your team already uses, with a person in the loop.",
     items: [
       "Approval gates on anything that sends, spends, or edits",
@@ -307,8 +307,9 @@ export default function Home() {
           <Reveal>
             <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-2xl text-pretty text-sm leading-relaxed text-slate-200/60">
-                Once an agent is live, we can stay on for ongoing support on a monthly retainer: monitoring, fixes,
-                tuning, and the next automation when you&apos;re ready for it.
+                Pricing depends on the process and the systems involved, so we quote it on the call, in writing, before
+                any work starts. Once an agent is live, we can stay on for monthly support: monitoring, fixes, tuning,
+                and the next automation when you&apos;re ready for it.
               </p>
               <CallLink className={`${ctaPrimary} shrink-0`} from="services">
                 Book the free assessment
