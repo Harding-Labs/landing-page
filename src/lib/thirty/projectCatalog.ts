@@ -23,7 +23,7 @@ export const PROJECT_CATALOG: readonly CatalogEntry[] = [
     key: "apparelmagic-agents",
     projectName: "ApparelMagic AI Agents",
     summary:
-      "Configurable agents inside an apparel ERP that run scheduled, queue-based jobs, call purpose-built tools over inventory, sales, finance, and product-development data, draft bulk emails and reports, and put permission and approval gates in front of anything that writes back to the system.",
+      "Configurable agents inside an apparel ERP that run scheduled, queue-based jobs, call purpose-built tools over the ERP's business data, draft bulk emails and reports, and put permission and approval gates in front of anything that writes back to the system.",
     relevance:
       "Scheduled ERP agents with purpose-built data tools and approval gates on every write.",
   },

@@ -18,7 +18,7 @@ const stats = [
   {
     value: "34",
     label: "Tools in a live ERP agent platform",
-    detail: "Architected by Davin across sales, inventory, finance, and product",
+    detail: "Architected by Davin, with approval gates on every write",
   },
   {
     value: "03",
@@ -536,8 +536,7 @@ export default function Home() {
                 </p>
                 <p>
                   Davin architected the AI agent platform inside ApparelMagic&apos;s ERP: 34 tools and 19 scheduled
-                  workflow jobs across sales, inventory, finance, and product development, with approval controls in
-                  front of every action that writes back. Before that, consulting on Fortune 500 client projects.
+                  workflow jobs, with approval controls in front of every action that writes back. Before that, consulting on Fortune 500 client projects.
                 </p>
                 <p>
                   We work with small and medium businesses across North America, and in person if you&apos;re in
