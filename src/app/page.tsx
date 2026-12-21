@@ -95,22 +95,22 @@ const offers = [
   },
 ];
 
-const agentJobs = [
+const agentTraits = [
   {
-    area: "Sales",
-    body: "Drafts follow-ups, quotes, and reorder reminders from your CRM and inbox. Your rep reads it and hits send.",
+    title: "Finished drafts",
+    body: "Writes the follow-up, the report, or the reply from your own data, so your team starts from finished work instead of a blank page.",
   },
   {
-    area: "Operations",
-    body: "Watches orders, stock, and backorders overnight, then leaves a short list of what needs a decision by 9am.",
+    title: "Runs on its own",
+    body: "Works on a schedule or the moment something comes in, then leaves a short list of what needs a decision.",
   },
   {
-    area: "Finance",
-    body: "Chases overdue invoices, flags the exceptions, and sums up margin by customer before the month closes.",
+    title: "Approval first",
+    body: "Anything that sends, spends, or edits waits for someone on your team to approve it first.",
   },
   {
-    area: "Customer service",
-    body: "Answers the routine questions from your own docs and policies, and hands the rest to a person with the context attached.",
+    title: "Your existing tools",
+    body: "Connects to the systems your team already works in, like your inbox, CRM, and spreadsheets, instead of adding another app.",
   },
 ];
 
@@ -328,11 +328,11 @@ export default function Home() {
           </Reveal>
           <div className="mt-14 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             <div className="grid gap-px self-start overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
-              {agentJobs.map((job, index) => (
-                <Reveal key={job.area} delay={index * 80} className="h-full">
+              {agentTraits.map((trait, index) => (
+                <Reveal key={trait.title} delay={index * 80} className="h-full">
                   <div className="flex h-full flex-col gap-3 bg-[#0a0e0d] p-7 sm:p-8">
-                    <h3 className="text-xs uppercase tracking-[0.2em] text-teal-300/90">{job.area}</h3>
-                    <p className="text-pretty text-sm leading-relaxed text-slate-100/80">{job.body}</p>
+                    <h3 className="text-xs uppercase tracking-[0.2em] text-teal-300/90">{trait.title}</h3>
+                    <p className="text-pretty text-sm leading-relaxed text-slate-100/80">{trait.body}</p>
                   </div>
                 </Reveal>
               ))}
